@@ -1,0 +1,2606 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>باقة شهد</title>
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ufuq-official.github.io/gift/">
+<meta property="og:title" content="هدية لك">
+<meta property="og:description" content="افتحي البوابة لتبدأ الهدية">
+<meta property="og:image" content="https://ufuq-official.github.io/gift/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0d0510">
+<style>
+  @font-face { font-family: Amiri; font-weight: 400; src: url(amiri-latin-400.woff2) format("woff2"); }
+  @font-face { font-family: Amiri; font-weight: 700; src: url(amiri-latin-700.woff2) format("woff2"); }
+  @font-face { font-family: Amiri; font-weight: 400; src: url(amiri-arabic-400.woff2) format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+200C-200F, U+FB50-FDFF, U+FE70-FEFC; }
+  @font-face { font-family: Amiri; font-weight: 700; src: url(amiri-arabic-700.woff2) format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+200C-200F, U+FB50-FDFF, U+FE70-FEFC; }
+
+  :root { color-scheme: dark; --night: #0d0510; --ink: #ffeee6; --soft: #cbb3bd; --honey: #ffc766; }
+  * { box-sizing: border-box; min-width: 0; }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; margin: 0; }
+  body { display: grid; grid-template-rows: minmax(0, 1fr) auto; overflow: hidden; background: var(--night); color: var(--ink); font: 18px/1.5 Amiri, "Geeza Pro", "Noto Naskh Arabic", serif; }
+  button, input { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--honey); outline-offset: 2px; }
+  #stage { position: relative; overflow: hidden; overflow: clip; }
+  #stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; }
+  #stage canvas:active { cursor: grabbing; }
+  .said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 2.4s .3s; }
+  #still.on { opacity: 1; }
+  @media (min-aspect-ratio: 4/5) { #still { object-fit: contain; } }
+</style>
+</head>
+<body>
+
+<main id="stage">
+  <canvas id="scene" role="img" aria-label="باقة زهور من نقاط الضوء أمام القمر"></canvas>
+  <h1 class="said" id="said"></h1>
+  <img id="still" data-src="bouquet.jpg" alt="باقة زهور من نقاط الضوء أمام القمر" hidden>
+
+  <style>
+    #bar, #hint { position: absolute; inset-inline: 0; bottom: 0; display: flex; justify-content: center; margin: 0; padding: 0 8px 6px; color: var(--soft); opacity: 0; transition: opacity .8s; pointer-events: none; }
+    #hint { min-height: 50px; align-items: center; }
+    #bar.on, #hint.on { opacity: 1; }
+    #bar.on { pointer-events: auto; }
+    #bar button { min-height: 44px; padding: 0 clamp(7px, 2.6vw, 18px); white-space: nowrap; border: 0; background: none; cursor: pointer; text-shadow: 0 0 12px #000; }
+    @media (hover: hover) { #bar button:hover { color: var(--honey); } }
+  </style>
+  <p id="hint">لمسة على أي وردة تنثر غبارها، والسحب يدير الباقة</p>
+  <nav id="bar" aria-label="التحكم">
+    <button id="again" type="button">إعادة</button>
+    <button id="mute" type="button">كتم الصوت</button>
+    <button id="code-card" type="button" class="mine" hidden>رمز QR</button>
+    <button id="edit" type="button" class="mine" aria-expanded="false" aria-controls="card" hidden>تعديل</button>
+    <button id="show" type="button" class="mine" aria-expanded="false" aria-controls="source" hidden>الكود</button>
+  </nav>
+  <p id="song"></p>
+
+  <style>
+    #song { position: absolute; inset-inline: 0; bottom: 14px; margin: 0; text-align: center; color: var(--soft); font-size: 16px; opacity: 0; transition: opacity 1.2s; pointer-events: none; }
+    #song.on { opacity: 1; }
+    #cover { position: absolute; inset: 0; text-align: center; transition: opacity .7s, visibility 0s .7s; }
+    #cover.gone { opacity: 0; visibility: hidden; pointer-events: none; }
+    #cover h2 { position: absolute; inset-inline: 0; top: var(--title, 8%); margin: 0; transform: translateY(-50%); font-size: clamp(34px, var(--letters, 44px), 72px); line-height: 1.2; text-shadow: 0 0 22px #ffb45a66; }
+    #play { position: absolute; left: 50%; top: var(--knob, 52%); width: 236px; height: 236px; transform: translate(-50%, -50%); padding: 0; border: 0; background: none; cursor: pointer; color: var(--ink); }
+    #play svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; transition: transform .8s cubic-bezier(.5, 0, .3, 1); }
+    #play rect { fill: #14070f; stroke: var(--honey); stroke-width: 1.6; }
+    #play .in rect { fill: none; stroke-width: .8; opacity: .75; }
+    #play .halo { fill: #ffab3d; opacity: .16; filter: blur(12px); animation: breathe 2.6s ease-in-out infinite alternate; }
+    #play span { position: relative; display: grid; justify-items: center; font-size: 25px; font-weight: 700; line-height: 1.25; transition: opacity .3s; }
+    #play span::before { content: ""; width: 34px; height: 38px; margin: 0 0 8px 8px; background: var(--honey); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+    #play small { font-size: 17px; font-weight: 400; color: var(--soft); }
+    #cover.gone svg { transform: rotate(135deg) scale(1.4); }
+    #cover.gone span { opacity: 0; }
+    @keyframes breathe { to { opacity: .42; } }
+    @media (prefers-reduced-motion: reduce) { #play .halo { animation: none; } #play svg { transition: none; } }
+  </style>
+  <section id="cover">
+    <h2>هدية لك</h2>
+    <button id="play" type="button">
+      <svg viewBox="-118 -118 236 236" aria-hidden="true">
+        <circle class="halo" r="104"/>
+        <rect x="-80" y="-80" width="160" height="160"/><rect x="-80" y="-80" width="160" height="160" transform="rotate(45)"/>
+        <g class="in"><rect x="-73" y="-73" width="146" height="146"/><rect x="-73" y="-73" width="146" height="146" transform="rotate(45)"/></g>
+      </svg>
+      <span>تشغيل الهدية<small>مع موسيقى</small></span>
+    </button>
+  </section>
+  <audio id="music" src="music.mp3" preload="auto"></audio>
+  <script>
+    // هاتف لا يستطيع الرسم ثلاثي الأبعاد: تظهر الباقة صورةً مع الموسيقى نفسها
+    const asPicture = () => {
+      const [still, music, cover, play] = ['still', 'music', 'cover', 'play'].map(id => document.getElementById(id));
+      const show = () => { cover.classList.add('gone'); still.classList.add('on'); music.loop = true; music.play().catch(() => {}); };
+      still.src = still.dataset.src; still.hidden = false; document.getElementById('scene').hidden = true;
+      if (cover.classList.contains('gone')) setTimeout(show, 60); else play.onclick = show;
+    };
+    addEventListener('error', () => { if (!window.bouquet) asPicture(); });
+  </script>
+</main>
+
+<style>
+  #card { display: grid; gap: 14px; padding: 16px max(18px, calc(50% - 240px)) calc(14px + env(safe-area-inset-bottom, 0px)); background: #150a18; }
+  #card label { display: grid; gap: 4px; color: var(--soft); font-size: 16px; }
+  #card input[type=text] { width: 100%; height: 46px; padding: 0 14px; border: 1px solid #ffffff2e; border-radius: 12px; background: #07030c; color: var(--ink); font-size: 20px; }
+  #card fieldset { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 0; padding: 0; border: 0; }
+  #card fieldset label { justify-items: center; gap: 6px; padding: 6px 0 0; cursor: pointer; }
+  #card fieldset input { position: absolute; opacity: 0; }
+  #card i { width: 40px; height: 40px; border-radius: 50%; background: radial-gradient(circle, #160812 0 16%, #ffe9c9 17% 24%, var(--a) 26%, var(--b) 74%); outline: 2px solid #0000; outline-offset: 3px; }
+  #card :checked + i { outline-color: var(--honey); }
+  #card :focus-visible + i { outline: 2px dashed var(--ink); }
+  #card footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--soft); font-size: 16px; }
+  @media (min-width: 720px) { #card { grid-template-columns: 1fr 1.5fr 260px 190px; align-items: end; gap: 20px; padding-inline: 24px; } #card footer { font-size: 15px; line-height: 1.3; } }
+  #done { min-height: 46px; padding: 0 28px; border: 0; border-radius: 12px; background: var(--honey); color: #2a1503; font-size: 18px; font-weight: 700; cursor: pointer; }
+</style>
+<form id="card" hidden>
+  <label>الاسم في الأسفل <input id="f-name" type="text" maxlength="24" autocomplete="off"></label>
+  <label>السطر العلوي <input id="f-line" type="text" maxlength="60" autocomplete="off"></label>
+  <fieldset id="f-theme" aria-label="لون الورد"></fieldset>
+  <footer>التغيير يظهر على جهازك فقط <button id="done" type="submit">تم</button></footer>
+</form>
+
+<style>
+  #qr { width: min(420px, calc(100vw - 24px)); max-height: calc(100% - 24px); padding: 0; border: 0; border-radius: 20px; background: #150a18; color: var(--ink); overflow: auto; }
+  #qr::backdrop { background: #050208d9; }
+  #qr img { display: block; width: 100%; height: auto; }
+  #qr p { margin: 14px 18px 0; font-size: 17px; line-height: 1.5; }
+  #qr footer { display: flex; justify-content: space-between; gap: 10px; padding: 14px 18px 18px; }
+  #qr button { min-height: 46px; padding: 0 22px; border: 1px solid #ffffff3a; border-radius: 12px; background: none; font-size: 18px; cursor: pointer; }
+  #share { border-color: var(--honey) !important; background: var(--honey) !important; color: #2a1503; font-weight: 700; }
+</style>
+<dialog id="qr" aria-label="بطاقة رمز QR">
+  <img loading="lazy" width="1080" height="1350" alt="بطاقة هدية عليها رمز QR يفتح هذه الصفحة">
+  <p class="mine" hidden>قبل إرسال البطاقة: اجعل الصفحة مفتوحة لكل من لديه الرابط من زر المشاركة، حتى يعمل الرمز على هاتف غير هاتفك.</p>
+  <footer>
+    <claude-share hidden><button id="share" type="button">مشاركة الصفحة</button></claude-share>
+    <button id="qr-close" type="button">إغلاق</button>
+  </footer>
+</dialog>
+
+<style>
+  #source { height: 38vh; display: grid; grid-template-rows: auto minmax(0, 1fr); direction: ltr; text-align: left; border-top: 1px solid #ffffff1f; background: #050208; }
+  #source header { display: flex; align-items: center; padding: 0 6px 0 16px; color: var(--soft); border-bottom: 1px solid #ffffff14; }
+  #source header span { flex: 1; font: 13px/1 ui-monospace, Menlo, Consolas, monospace; }
+  #source button { min-width: 44px; min-height: 44px; padding: 0 12px; border: 0; background: none; cursor: pointer; }
+  #source pre { margin: 0; overflow: auto; padding: 14px 16px 40px; color: #d9c6cf; font: 13px/1.6 ui-monospace, Menlo, Consolas, monospace; tab-size: 2; mask-image: linear-gradient(#0000, #000 24px, #000 calc(100% - 40px), #0000); }
+  #source pre > * { unicode-bidi: isolate; font-style: normal; font-weight: 400; text-decoration: none; }
+  #source b { color: #ff8db8; } #source i { color: #947c8a; } #source u { color: #ffcf85; }
+</style>
+<section id="source" hidden aria-label="كود الباقة">
+  <header><span>bouquet.js</span><button id="rerun" type="button">إعادة</button><button id="hide" type="button">إغلاق</button></header>
+  <pre id="listing" tabindex="0"></pre>
+</section>
+
+<script type="module" id="code">
+/* ════════════════════════════════════════════════════════════
+   هدية شهد: بوابة أندلسية تنفتح على باقة ورد من نقاط الضوء
+   غيّر الإعدادات هنا، وكل شيء آخر يتبعها.
+   ════════════════════════════════════════════════════════════ */
+const SETTINGS = {
+  // الاسم الذي يُكتب في النهاية أسفل الباقة
+  name: 'شهد',
+  // السطر العلوي (اتركه فارغاً لإخفائه)
+  line: 'من كل هذا الورد',
+  // لون الورد: rose وردي، crimson أحمر، violet بنفسجي، pearl أبيض
+  theme: 'rose',
+  // اسم الأغنية كما يظهر في آخر العرض (الملف نفسه: music.mp3)
+  song: 'موشح: عبث الحب بقلبي، نور الهدى',
+  // عدد الزهور، وعدد البتلات المتطايرة
+  flowers: 46,
+  petals: 44,
+};
+
+// كل زهرة لها ثلاثة ألوان: القلب، الوسط، الطرف
+const THEMES = {
+  rose: {
+    label: 'وردي',
+    main: ['#a00d4e', '#ff4a92', '#ffc6dc'],
+    light: ['#e0708e', '#ffd6d0', '#fff2ea'],
+    accent: ['#4c1a96', '#9a63f0', '#dccaff'],
+    silk: ['#8a1242', '#ff9dbd'],
+    aura: '#9a4a72',
+    sky: ['#04020a', '#120616'],
+  },
+  crimson: {
+    label: 'أحمر',
+    main: ['#74040f', '#ee2238', '#ffa595'],
+    light: ['#b04a52', '#ffcabd', '#fff1e6'],
+    accent: ['#5c0a40', '#cf2f86', '#ffb4d4'],
+    silk: ['#7a4a16', '#ffd992'],
+    aura: '#a8412f',
+    sky: ['#050208', '#18060b'],
+  },
+  violet: {
+    label: 'بنفسجي',
+    main: ['#36129a', '#8656ff', '#d9caff'],
+    light: ['#7b7bd2', '#dbe1ff', '#ffffff'],
+    accent: ['#a01668', '#ff5fae', '#ffc8e4'],
+    silk: ['#33208a', '#b9a8ff'],
+    aura: '#5f55c4',
+    sky: ['#03030b', '#090719'],
+  },
+  pearl: {
+    label: 'أبيض',
+    main: ['#b98a78', '#ffe2d2', '#ffffff'],
+    light: ['#cf8496', '#ffd0d8', '#fff4f0'],
+    accent: ['#a23f66', '#ff93b6', '#ffdce6'],
+    silk: ['#8a6a4a', '#ffe9c4'],
+    aura: '#a08074',
+    sky: ['#050407', '#120d12'],
+  },
+};
+const LEAF = ['#05211f', '#17544b', '#7cc4ac'],
+  HONEY = ['#a04a04', '#ffa51f', '#ffdf94'],
+  IVORY = '#fff3e4';
+
+// توقيت المشاهد بالثواني من لحظة الضغط على الزر، مضبوط على مقاطع الغناء: [البداية، النهاية]
+const T = {
+  gate: [0, 2.7],
+  form: [0.5, 3],
+  pull: [4.9, 8.5],
+  moon: [5.3, 9.4],
+  stems: [5.5, 8],
+  silk: [7.6, 9.8],
+  leaves: [7.6, 10.2],
+  bloom: [7.6, 13.2],
+  spray: [9.2, 13.6],
+  lamps: [9.8, 12.8],
+  line: 12.3,
+  name: 15.3,
+  frame: [18.6, 22],
+  end: 21.4,
+  bar: 28.6,
+};
+
+/* ── أدوات صغيرة ───────────────────────────────────────────── */
+const { sin, cos, tan, sqrt, abs, min, max, PI, exp, hypot, floor, round, asin, acos } = Math;
+const $ = id => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => min(b, max(a, x));
+const mix = (a, b, k) => a + (b - a) * k;
+const ramp = (x, [a, b]) => {
+  x = clamp((x - a) / (b - a));
+  return x * x * (3 - 2 * x);
+};
+const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const unit = a => {
+  const l = hypot(...a) || 1;
+  return [a[0] / l, a[1] / l, a[2] / l];
+};
+const linear = hex => [1, 3, 5].map(i => (parseInt(hex.slice(i, i + 2), 16) / 255) ** 2.2);
+const GOLDEN = PI * (3 - sqrt(5));
+
+// أرقام عشوائية ثابتة: الباقة نفسها في كل مرة
+const dice = seed => () => {
+  seed = (seed + 0x6d2b79f5) | 0;
+  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+const rnd = dice(7);
+const spread = k => (rnd() - 0.5) * 2 * k;
+
+// الدوران الذي يوجّه الزهرة (0،0،1) نحو n ثم يلفّها حول نفسها
+const facing = (n, roll) => {
+  const q = [-n[1], n[0], 0, 1 + n[2]],
+    l = hypot(...q) || 1,
+    s = sin(roll / 2) / l,
+    c = cos(roll / 2) / l;
+  return [q[0] * c + q[1] * s, q[1] * c - q[0] * s, q[3] * s + q[2] * c, q[3] * c - q[2] * s];
+};
+const spin = (axis, a) => {
+  const s = sin(a / 2);
+  return [axis[0] * s, axis[1] * s, axis[2] * s, cos(a / 2)];
+};
+
+const perspective = (t, aspect, n, f) => [
+  1 / (t * aspect),
+  0,
+  0,
+  0,
+  0,
+  1 / t,
+  0,
+  0,
+  0,
+  0,
+  (f + n) / (n - f),
+  -1,
+  0,
+  0,
+  (2 * f * n) / (n - f),
+  0,
+];
+const lookAt = (eye, at) => {
+  const z = unit(add(eye, at, -1)),
+    x = unit(cross([0, 1, 0], z)),
+    y = cross(z, x);
+  return [x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -dot(x, eye), -dot(y, eye), -dot(z, eye), 1];
+};
+const times = (m, p) => [0, 1, 2, 3].map(i => m[i] * p[0] + m[i + 4] * p[1] + m[i + 8] * p[2] + m[i + 12]);
+
+/* ── برامج كرت الشاشة (GLSL) ──────────────────────────────── */
+const HEAD = `#version 300 es
+precision highp float; precision highp int;
+uniform float uTime;
+// تدرّج ناعم من a إلى b
+float ease(float a, float b, float x) { x = clamp((x - a)/(b - a), 0., 1.); return x*x*(3. - 2.*x); }
+// عند حواف الأشكال الدقيقة قد تخرج قيمة شاذة، ونقطة واحدة منها تكفي لتصنع ومضة بيضاء. نوقفها هنا
+vec3 safe(vec3 c) { return any(isnan(c)) ? vec3(0.) : clamp(c, 0., 12.); }
+`;
+
+const SPACE = `
+uniform mat4 uView, uProj; uniform vec2 uShift; uniform float uPx, uDot, uYaw;
+vec3 qrot(vec4 q, vec3 v) { return v + 2.*cross(q.xyz, cross(q.xyz, v) + q.w*v); }
+vec3 turn(vec3 p) { float c = cos(uYaw), s = sin(uYaw); return vec3(c*p.x + s*p.z, p.y, c*p.z - s*p.x); }
+
+// الهواء يميل بالباقة، ويزداد الميل كلما ارتفعنا عن الربطة
+vec3 sway(vec3 p) {
+  float h = p.y + 1.02, k = h*h*.014;
+  return p + k*vec3(sin(uTime*.7 + p.z) + .4*sin(uTime*1.3 + p.x*2.), 0., .6*cos(uTime*.55 + p.x));
+}
+float place(vec3 world, float nudge) {
+  vec4 v = uView*vec4(world, 1.);
+  float far = -v.z;
+  v.xyz *= 1. - nudge/far;                       // نقرّب النقاط قليلاً حتى لا تغرق داخل البتلة
+  gl_Position = uProj*v;
+  gl_Position.xy += uShift*gl_Position.w;
+  return far;
+}
+// النقطة الأصغر من أن تُرى تبقى بحجمها الأدنى لكن أخفت
+float bead(float size, float far, inout float light) {
+  float s = size*uPx/far;
+  light *= min(1., s*s/(uDot*uDot));
+  return max(s, uDot);
+}
+`;
+
+// معادلة البتلة: u من القاعدة إلى الطرف، v من حافة إلى حافة. الأسطح والنقاط تستخدم المعادلة نفسها
+const PETAL = `
+vec3 petal(vec2 q, float phi, float kind, float open, float seed) {
+  float u = q.x, v = q.y, w, s, lift, a, k, wob = sin(phi*3.1 + seed*41.);
+  if (kind > 1.5) {                              // ورقة خضراء مدببة
+    w = .36*pow(u, .75)*pow(max(0., 1. - u), .6);
+    s = u;
+    lift = .5*abs(v)*w + .04*sin(u*7. + seed*9.);
+    a = mix(.4, 1.1, open);
+    k = .6;
+  } else {                                       // بتلة عريضة مستديرة (0 خارجية، 1 داخلية)
+    float frill = .035*sin(v*4.2 + seed*6.3 + phi) + .018*sin(v*9. + seed*17.);
+    w = mix(.60, .47, kind)*pow(u, .65)*sqrt(max(0., 1. - .75*pow(u, 6.)));
+    s = mix(1., .70, kind)*(1. + .06*wob)*mix(.45, 1., ease(0., .7, open));
+    s *= (1. + frill*ease(.55, 1., u))*(u - .045*v*v*pow(u, 4.));
+    lift = w*(mix(.9, .20, open)*v*v + .26*v*open) + .022*open*u*u*sin(v*5. + seed*9. + phi*2.);
+    a = mix(.10, mix(1.02, .68, kind), open) + .05*wob + .018*sin(uTime*1.4 + seed*20. + phi*2.);
+    k = mix(-.6, .55, open);
+  }
+  float h = .5*k*s, bow = abs(h) < 1e-3 ? 1. : sin(h)/h;
+  vec2 p = vec2(.07 + s*sin(a + h)*bow, s*cos(a + h)*bow) + lift*vec2(-cos(a + k*s), sin(a + k*s));
+  float x = v*w, c = cos(phi), d = sin(phi);
+  return vec3(p.x*c - x*d, p.x*d + x*c, p.y);
+}
+`;
+
+const FLOWER_IN = `
+in vec4 aA, aB, iA, iB, iC;                      // iA مكان+حجم، iB اتجاه، iC تفتّح/لون/توهّج/عمر
+uniform float uForm, uFade, uLoose, uSwirl; uniform vec2 uDepth;
+uniform vec3 uTint[12], uIvory, uHoney[3];
+vec3 put(vec3 p) {
+  if (uLoose > .5) { p.x -= .5; return iA.xyz + iA.w*qrot(iB, p); }
+  return turn(sway(iA.xyz) + iA.w*qrot(iB, p));
+}
+`;
+
+const SHADERS = {
+  // أسطح البتلات الداكنة: تعطي العمق وتحجب ما خلفها
+  skin: [
+    SPACE +
+      PETAL +
+      FLOWER_IN +
+      `
+out vec2 vQ; out vec3 vN, vP; out vec4 vI;
+void main() {
+  float seed = fract(iC.y); vec2 q = vec2(max(aA.x, .03), aA.y);
+  vec3 a = petal(q, aA.z, aA.w, iC.x, seed);
+  vec3 n = cross(petal(q + vec2(.02, 0.), aA.z, aA.w, iC.x, seed) - a, petal(q + vec2(0., .05), aA.z, aA.w, iC.x, seed) - a);
+  vec3 world = put(petal(aA.xy, aA.z, aA.w, iC.x, seed));
+  float far = place(world, 0.);
+  vN = uLoose > .5 ? qrot(iB, n) : turn(qrot(iB, n));
+  vP = world; vQ = aA.xy;
+  vI = vec4(aA.w, iC.y, iC.z, mix(.22, 1., ease(uDepth.x, uDepth.y, far)));
+}`,
+    `
+in vec2 vQ; in vec3 vN, vP; in vec4 vI; out vec4 o;
+uniform vec3 uTint[12], uIvory, uHoney[3], uEye; uniform float uForm;
+float hash(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1)))*43758.5453); }
+float noise(vec2 p) {
+  vec2 i = floor(p), f = fract(p); f = f*f*(3. - 2.*f);
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + 1.), f.x), f.y);
+}
+void main() {
+  float u = clamp(vQ.x, 0., 1.), v = clamp(vQ.y, -1., 1.), seed = fract(vI.y);
+  int i = int(vI.y)*3; vec3 deep = uTint[i], mid = uTint[i + 1], tip = uTint[i + 2];
+  float fine = ease(.5, .1, fwidth(v)*9.);
+  float n1 = noise(vec2(v*8. + seed*90., u*2.)) - .5, n2 = (noise(vec2(v*24. + seed*70., u*4.)) - .5)*fine;
+  float born = uForm*3.2 - 1.75 - u + n1*.2;      // يظهر سطح البتلة بعد أن تستقر نقاطه
+  if (born < 0.) discard;
+  vec3 c = mix(deep, mid, ease(.08, .46, u + n1*.25));
+  c = mix(c, mix(mid, tip, .5), ease(.42, 1.05, u + n1*.35 + n2*.15));
+  if (vI.x < 1.5) {                              // الهالة الفاتحة حول قلب شقائق النعمان
+    c = mix(c, uIvory, .62*ease(.10, .16, u)*ease(.36, .20, u + n2*.14 + n1*.08));
+    c *= mix(.04, 1., ease(.03, .15, u));
+  } else c = mix(c, tip, .6*ease(.10, .0, abs(v)));
+  vec3 N = normalize(vN + 1e-7); if (!gl_FrontFacing) N = -N;
+  vec3 V = normalize(uEye - vP);
+  float key = .5 + .5*dot(N, normalize(vec3(-.45, .6, .66)));
+  float glow = max(0., dot(-N, normalize(vec3(.2, .45, -.87))));      // ضوء القمر ينفذ من خلف البتلة
+  float edge = min(1. - abs(v), (1. - u)*1.5), rimlit = pow(max(0., 1. - abs(dot(N, V))), 3.);
+  float vein = ease(.10, .0, abs(fract(v*6.5) - .5))*fine*(1. - u*.7);
+  vec3 col = c*(.03 + .36*key*key + .15*glow)*mix(1., .24, ease(.34, .95, u))*(1. + .75*min(mid.r, min(mid.g, mid.b)));
+  col *= 1. + .5*vein + .5*n2;
+  if (vI.x < .5) col *= mix(.35, 1., ease(.15, .62, u));              // ظل البتلات الداخلية
+  col += tip*(.17*exp(-edge*16.) + .10*rimlit);
+  if (vI.x < 1.5) col += uHoney[1]*.17*exp(-u*6.)*ease(.08, .19, u);  // وهج عسلي يخرج من القلب
+  o = vec4(safe(col*vI.w*(1. + vI.z)*ease(0., .35, born)), 1.);
+}`,
+  ],
+
+  // نقاط الضوء فوق البتلات
+  beads: [
+    SPACE +
+      PETAL +
+      FLOWER_IN +
+      `
+out vec4 vC;
+void main() {
+  float kind = aB.x, r = aB.y, open = iC.x, seed = fract(iC.y), light = 1., grow = 1.;
+  int i = int(iC.y)*3; vec3 deep = uTint[i], mid = uTint[i + 1], tip = uTint[i + 2], p, c;
+  float twinkle = .72 + .28*sin(uTime*(1.4 + 3.*r) + r*80.);
+  if (kind < 2.5) {
+    float u = aA.x;
+    p = petal(aA.xy, aA.z, aA.w, open, seed);
+    if (kind < .5)      c = mix(tip, uIvory, .40)*.95;        // حافة البتلة
+    else if (kind < 1.5) c = mix(mix(uIvory, mid*1.5, ease(.18, .5, u)), tip, ease(.5, 1., u))*mix(.75, .42, u);
+    else                c = mix(mid, tip, u)*twinkle*.85;             // غبار متلألئ
+  } else {
+    p = aA.xyz; p.xy *= mix(.5, 1., open);
+    if (kind < 3.5)      c = mix(uIvory, tip, .35)*.42*twinkle;     // قلب الزهرة
+    else if (kind < 4.5) {                         // الأسدية: خيط داكن ورأس ذهبي
+      c = mix(deep*.7, mix(uHoney[1], uHoney[2], r*.6)*1.7, aB.w)*mix(1., twinkle, aB.w);
+    } else {                                       // غبار الطلع عند التفتّح
+      float age = iC.w;
+      p = aA.xyz*(1. - exp(-age*1.5))*(.6 + 1.2*r) + vec3(0., 0., .15 + .25*age*r);
+      c = mix(uHoney[1], uHoney[2], r)*1.4;
+      light = ease(0., .12, age)*exp(-age*1.25);
+    }
+  }
+  if (uForm < 1.) {                              // المشهد الأول: مجرّة من النقاط تدور وتتجمّع لتصير زهرة
+    float e = clamp((uForm*1.75 - (kind < 2.5 ? aA.x : 0.) - .35*r)/.4, 0., 1.), k = e*e*(3. - 2.*e);
+    float reach = .10 + 2.5*pow(fract(r*7.31), 1.3);
+    float arm = floor(fract(r*91.7)*3.)*2.0944 + reach*2.3 + (fract(r*37.9) - .5)*(1.5 - .3*reach);   // ثلاث أذرع حلزونية
+    float a = (1. - k)*1.1 + (1. - uForm)*2.2 + uSwirl, ca = cos(a), sa = sin(a);
+    p = vec3(mat2(ca, sa, -sa, ca)*mix(reach*vec2(cos(arm), sin(arm)), p.xy, k), mix((r - .5)*.8, p.z, k));
+    light *= mix(.95*twinkle*exp(-reach*.5), 1., k);
+    grow = 1.7 - .7*k;
+  }
+  float far = place(put(p), .012);
+  light *= uFade*mix(.22, 1., ease(uDepth.x, uDepth.y, far))*(1. + 1.6*iC.z)*step(.001, iA.w);
+  gl_PointSize = bead(aB.z*iA.w*grow, far, light);
+  vC = vec4(c, light);
+}`,
+    'DOT',
+  ],
+
+  // السيقان وزهر الجبسوفيلا الأبيض والغبار العائم
+  threads: [
+    SPACE +
+      `
+in vec4 aA, aB;                                  // xyz + موقع النقطة على الخيط، ثم: النوع، عشوائي، الحجم، تدرّج
+uniform vec3 uGrow, uStem[2], uIvory, uHoney[3]; uniform vec2 uDepth;
+out vec4 vC;
+void main() {
+  vec3 p = aA.xyz, c; float t = aA.w, r = aB.y, light = 1.;
+  float twinkle = .6 + .4*sin(uTime*(1. + 3.*r) + r*70.);
+  if (aB.x < .5) {                               // ساق: تنمو ثم تجري فيها نبضات ضوء
+    float pulse = exp(-pow((t + .3 - fract(uTime*.105 + aB.w*.12)*1.7)*10., 2.));
+    float head = exp(-abs(uGrow.x*1.05 - t)*24.)*step(uGrow.x, .999);
+    c = mix(uStem[0], uStem[1], ease(.2, .8, t));
+    light = step(t, uGrow.x*1.05)*(.15 + .55*pulse + 1.6*head);
+    p = turn(sway(p));
+  } else if (aB.x < 1.5) {                       // جبسوفيلا
+    c = mix(uStem[1]*.5, uIvory, aB.w);
+    light = ease(t, t + .12, uGrow.y*1.12)*mix(.22, .28 + .50*twinkle, aB.w);
+    p = turn(sway(p));
+  } else {                                       // غبار ذهبي يطفو حول الباقة
+    p.y = mod(p.y + uTime*.06*(.4 + r) + 2.4, 4.8) - 2.4;
+    p.x += .18*sin(uTime*.31 + r*40.); p.z += .18*cos(uTime*.27 + r*30.);
+    c = mix(uHoney[1], uIvory, r);
+    light = uGrow.z*twinkle*twinkle*.7*ease(2.4, 1.8, abs(p.y));
+    p = turn(p);
+  }
+  float far = place(p, 0.);
+  light *= mix(.3, 1., ease(uDepth.x, uDepth.y, far));
+  gl_PointSize = bead(aB.z, far, light);
+  vC = vec4(c, light);
+}`,
+    'DOT',
+  ],
+
+  // شريط الحرير
+  silk: [
+    SPACE +
+      'RIBBON' +
+      `
+in vec4 aA; out vec2 vQ; out vec3 vN, vP; out float vId;
+void main() {
+  vec2 q = aA.xy; vec3 a = ribbon(q, aA.z);
+  vN = cross(ribbon(q + vec2(.01, 0.), aA.z) - a, ribbon(q + vec2(0., .1), aA.z) - a);
+  vN = turn(vN); vP = turn(a); vQ = q; vId = aA.z;
+  place(vP, 0.);
+}`,
+    `
+in vec2 vQ; in vec3 vN, vP; in float vId; out vec4 o;
+uniform vec3 uSilk[2], uEye; uniform float uUnroll;
+void main() {
+  if (uUnroll < .02 || (vId < 1.5 && vQ.x > .93 + .07*abs(vQ.y))) discard;                  // طرف مشقوق
+  float s = clamp(vQ.x, 0., 1.), w = clamp(vQ.y, -1., 1.);
+  vec3 N = normalize(vN + 1e-7), V = normalize(uEye - vP), H = normalize(V + normalize(vec3(-.4, .7, .6)));
+  float d = min(abs(dot(N, H)), 1.), sheen = pow(d, 22.)*.42 + pow(d, 4.)*.10;
+  vec3 c = uSilk[0]*(.16 + .55*abs(dot(N, V))) + uSilk[1]*sheen;
+  if (vId > 1.5 && vId < 3.5) {                  // حلقتا الفيونكة: ثنيات عند العقدة، وباطن أغمق
+    c *= 1. - .5*exp(-min(s, 1. - s)*14.)*(.5 + .5*sin(w*12.));
+    if (!gl_FrontFacing == (vId < 2.5)) c *= .45;
+  }
+  o = vec4(safe(c), 1.);
+}`,
+  ],
+  hem: [
+    SPACE +
+      'RIBBON' +
+      `
+in vec4 aA, aB; uniform vec3 uSilk[2], uIvory; out vec4 vC;
+void main() {
+  float light = step(.02, uUnroll)*aB.w, far = place(turn(ribbon(aA.xy, aA.z)), .01);
+  gl_PointSize = bead(aB.z, far, light);
+  vC = vec4(mix(uSilk[1], uIvory, .35), light);
+}`,
+    'DOT',
+  ],
+
+  // السماء والقمر وهالته
+  sky: [
+    'SCREEN',
+    `
+uniform vec4 uMoon; uniform vec2 uSize; uniform vec3 uSky[2], uAura, uIvory, uHoney[3]; uniform float uBurst; uniform sampler2D uFace;
+in vec2 uv; out vec4 o;
+void main() {
+  vec2 px = uv*uSize, m = (px - uMoon.xy)/uMoon.z;
+  float d = length(m), out1 = max(d - 1., 0.);
+  vec3 c = mix(uSky[1], uSky[0], ease(.0, .75, uv.y));
+  float side = ease(-1.1, .8, dot(m, vec2(-.63, .77))/max(d, 1.));    // الهالة أقوى من جهة الضوء
+  c += uAura*uMoon.w*(.055*exp(-out1*1.7) + .095*side*exp(-out1*7.));
+  vec4 f = texture(uFace, m*.5 + .5);
+  float disc = ease(1., 1. - 2.5/uMoon.z, d)*uMoon.w;
+  c += f.rgb*f.rgb*mix(uIvory, uAura*1.8, .28)*.42*disc;
+  vec2 q = (uv - .5)*uSize/uSize.y;
+  c += uHoney[2]*vec3(1., .66, .72)*uBurst*exp(-dot(q, q)*34.);
+  o = vec4(c, 1.);
+}`,
+  ],
+  stars: [
+    `
+in vec4 aA; uniform vec4 uMoon; uniform vec2 uSize; uniform float uDot, uSee; uniform vec2 uDrift; out vec4 vC;
+void main() {
+  vec2 p = fract(aA.xy + uDrift*aA.z);
+  float clear = ease(1.02, 1.25, distance(p*uSize, uMoon.xy)/uMoon.z) + 1. - step(.01, uMoon.w);
+  gl_Position = vec4(p*2. - 1., 0., 1.);
+  gl_PointSize = uDot*(.9 + 1.1*aA.z);
+  vC = vec4(mix(vec3(1., .82, .86), vec3(.82, .88, 1.), aA.w), uSee*min(clear, 1.)*aA.z*(.55 + .45*sin(uTime*(.6 + 2.*aA.w) + aA.x*90.)));
+}`,
+    'DOT',
+  ],
+
+  // وجه القمر يُرسم مرة واحدة فقط: بحار داكنة وفوهات
+  moon: [
+    'SCREEN',
+    `
+in vec2 uv; out vec4 o; uniform vec4 uPits[48];
+float hash(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7)))*43758.5453); }
+float noise(vec3 p) {
+  vec3 i = floor(p), f = fract(p); f = f*f*(3. - 2.*f);
+  return mix(mix(mix(hash(i), hash(i + vec3(1,0,0)), f.x), mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x), f.y),
+             mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x), mix(hash(i + vec3(0,1,1)), hash(i + 1.), f.x), f.y), f.z);
+}
+float fbm(vec3 p) { float s = 0., a = .5; for (int i = 0; i < 5; i++) { s += a*noise(p); p = p*2.03 + 7.1; a *= .5; } return s; }
+float relief(vec3 n) {
+  float h = fbm(n*9.)*.035;
+  for (int i = 0; i < 48; i++) {
+    float d = distance(n, uPits[i].xyz)/uPits[i].w;
+    if (d < 2.) h += uPits[i].w*(-.24*(1. - ease(.25, 1., d)) + .13*exp(-pow((d - 1.)*5., 2.)));
+  }
+  return h;
+}
+void main() {
+  vec2 p = uv*2. - 1.; float r2 = min(dot(p, p), .9999);
+  vec3 n = vec3(p, sqrt(1. - r2)), a = normalize(cross(vec3(0., 1., .01), n)), b = cross(n, a);
+  float h = relief(n), e = .006;
+  vec3 N = normalize(n - 1.5*(a*(relief(normalize(n + a*e)) - h) + b*(relief(normalize(n + b*e)) - h))/e);
+  float seas = ease(.42, .62, fbm(n*1.55 + vec3(3.7, 1.2, 8.4)) + .10*fbm(n*6.));
+  vec3 sun = normalize(vec3(-.42, .52, .74));
+  float lit = max(dot(N, sun), 0.)*ease(-.02, .5, dot(n, sun));
+  float tone = mix(.80, .47, seas)*(.86 + .28*fbm(n*14.));
+  o = vec4(vec3(sqrt(clamp(tone*pow(lit, .75)*(.55 + .45*n.z), 0., 1.))), 1.);
+}`,
+  ],
+
+  // الكلمات: غبار يخرج من قلوب الزهور ويستقر على الحروف
+  words: [
+    SPACE +
+      `
+in vec4 aA, aB;                                  // xy الهدف، z الترتيب، w عشوائي — ثم مكان الزهرة والحجم
+uniform float uP, uArc, uRest; uniform vec2 uHalf; uniform vec3 uInk[3]; out vec4 vC;
+void main() {
+  float e = clamp((uP*1.6 - aA.z*.42 - abs(aA.w)*.18), 0., 1.), k = 1. - pow(1. - e, 3.), r = abs(aA.w);
+  vec4 c = uProj*uView*vec4(turn(sway(aB.xyz)), 1.);
+  vec2 from = c.xy/c.w + uShift, to = aA.xy/uHalf;
+  vec2 knee = vec2(mix(from.x, to.x, .25) + (r - .5)*.7, from.y + uArc*(.4 + r));
+  vec2 p = mix(mix(from, knee, k), mix(knee, to, k), k);
+  p += (1. - k)*.03*vec2(sin(uTime*3. + r*50.), cos(uTime*2.6 + r*40.)) + .0011*vec2(sin(uTime*1.7 + r*90.), cos(uTime*1.3 + r*70.));
+  gl_Position = vec4(p, 0., 1.);
+  float twinkle = .7 + .3*sin(uTime*(1. + 3.*r) + r*60.);
+  gl_PointSize = aB.w*uDot*(1. + .7*(1. - k));
+  vC = vec4(mix(uInk[1], uInk[2], aA.w > 0. ? .75 : r*.5), ease(0., .06, e)*mix(1.1, aA.w > 0. ? 1. : uRest*twinkle, k));
+}`,
+    'DOT',
+  ],
+  ink: [
+    `
+uniform vec4 uBox; out vec2 uv;
+void main() { uv = vec2(gl_VertexID & 1, gl_VertexID >> 1); gl_Position = vec4(uBox.xy + uv*uBox.zw, 0., 1.); uv.y = 1. - uv.y; }`,
+    `
+in vec2 uv; out vec4 o; uniform sampler2D uText; uniform float uP, uFill, uPuff; uniform vec2 uDir; uniform vec3 uInk[3];
+void main() {
+  float a = textureLod(uText, uv, 0.).a, x = mix(1. - uv.x, uv.x, uDir.x), body = textureLod(uText, uv, uPuff).a;
+  a *= ease(0., .25, uP*1.35 - x - .08)*uFill;
+  float gleam = exp(-pow((uv.x + uv.y*.3 - fract(uTime*.09)*2.6 + .6)*7., 2.));
+  vec3 c = mix(uInk[2], uInk[1], ease(.2, .9, uv.y)*.8);
+  if (uDir.y > 0.) {                             // الاسم: منتفخ ولامع كقطرة عسل
+    c = mix(uInk[1], uInk[2], ease(.72, 1., body)*(1. - .7*uv.y));
+    c = mix(uInk[0], c, ease(.35, .85, body)) + uInk[2]*gleam*.8;
+  }
+  o = vec4(c*a, a*.8);
+}`,
+  ],
+
+  // خيوط الذهب: الزخارف العربية نقاط على مسارات، وتظهر بترتيب رسمها
+  gilt: [
+    SPACE +
+      `
+in vec4 aA, aB;                                  // xyz + ترتيب الظهور، ثم: الحجم، عشوائي، الشدة
+uniform mat4 uModel; uniform float uScale, uDraw, uLight, uHead; uniform vec3 uHoney[3]; out vec4 vC;
+void main() {
+  float r = aB.y, front = uDraw*1.05, far = place((uModel*vec4(aA.xyz, 1.)).xyz, .003);
+  float head = exp(-abs(front - aA.w)*45.)*uHead;
+  float light = uLight*step(aA.w, front)*(aB.z*(.72 + .28*sin(uTime*(1. + 2.*r) + r*70.)) + 1.4*head);
+  gl_PointSize = bead(aB.x*uScale, far, light);
+  vC = vec4(mix(uHoney[1], uHoney[2], .25 + .75*r), light);
+}`,
+    'DOT',
+  ],
+
+  // السطوح: 0 جدار البوابة، 1 مصراعاها بزجاج ملوّن، 2 زجاج الفانوس، 3 نحاسه
+  pane: [
+    SPACE +
+      `
+in vec4 aA, aB; uniform mat4 uModel; out vec3 vP; out vec2 vQ; out float vKind;
+void main() { vP = aA.xyz; vQ = aB.xy; vKind = aA.w; place((uModel*vec4(aA.xyz, 1.)).xyz, 0.); }`,
+    `
+in vec3 vP; in vec2 vQ; in float vKind; out vec4 o;
+uniform vec3 uHoney[3], uTint[12], uIvory, uAura; uniform vec4 uArch; uniform vec2 uLampAt; uniform float uGlass, uLamp;
+float hash(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1)))*43758.5453); }
+float khatam(vec2 p) { p = abs(p); return min(max(p.x, p.y), (p.x + p.y)*.7071); }                 // النجمة الثمانية: مربعان متداخلان
+float line(float d, float w) { float f = fwidth(d) + 1e-4; return 1. - ease(w - f, w + f, abs(d)); }
+float arch(vec2 p) {                             // سالب داخل القوس. uArch: نصف العرض، بداية القوس، إزاحة المركز، نزول حدوة الفرس
+  float R = uArch.x + uArch.z;
+  if (p.y > uArch.y - uArch.w) return length(vec2(abs(p.x) + uArch.z, p.y - uArch.y)) - R;
+  return abs(p.x) - sqrt(R*R - uArch.w*uArch.w) + uArch.z;
+}
+void main() {
+  vec3 c = vec3(0.); float through = 0.;
+  float warm = uLamp*exp(-distance(vP.xy, uLampAt)*3.);
+  if (vKind < .5) {
+    float d = arch(vP.xy); if (d < 0.) discard;
+    vec2 q = fract(vP.xy/.118 + .5) - .5; float k = khatam(q);
+    vec2 slope = normalize(vec2(dFdx(k), dFdy(k)) + 1e-6);
+    float lit = .55 + .45*dot(slope, normalize(uLampAt - vP.xy + 1e-4));
+    float gold = line(k - .335, .017)*lit + .55*line(k - .17, .010) + .35*line(khatam(fract(q + .5) - .5) - .09, .010);
+    c = mix(vec3(.009, .003, .009), uAura*.06, .25) + uHoney[1]*warm*.030;
+    c += uHoney[1]*gold*(.020 + .32*warm);
+    c *= mix(.35, 1., ease(0., .03, d));                                                           // ظل عند حافة القوس
+  } else if (vKind < 1.5) {
+    vec2 q = fract(vQ) - .5, id = floor(vQ); float k = khatam(q), r = length(q), a = atan(q.y, q.x);
+    float core = khatam(fract(vQ + .5) - .5);
+    float wood = max(max(line(k - .345, .024), line(k - .185, .017)), step(.185, k)*step(k, .345)*line(r*sin(a*4.)*.25, .010));
+    wood = max(wood, line(core - .105, .016));
+    float leaf = ease(.020, .012, min(vP.x, uArch.x - vP.x));                                      // إطار المصراع
+    vec2 seam = vec2(uArch.x - vP.x, vP.y*.8 + .04);
+    float back = exp(-dot(seam, seam)*5.)*(.80 + .20*sin(atan(seam.y, seam.x)*3. + length(seam)*14. - uTime*1.6));
+    vec3 glass = k < .185 ? uHoney[1] : mod(id.x + id.y, 2.) < 1. ? uTint[1] : uTint[7];
+    if (core < .105) glass = uTint[10]*1.6;
+    bool solid = k > .345 && core > .105;
+    vec3 timber = vec3(.016, .006, .009) + uHoney[0]*.03 + uHoney[1]*warm*.07;
+    float ripple = .88 + .24*hash(floor(vQ*vec2(30., 11.)));                                       // زجاج قديم غير مستوٍ
+    c = solid ? timber*.5 : glass*mix(vec3(1.), glass, .62)*(.012 + .62*back)*uGlass*ripple*(k < .185 ? 1.25 : 1. - .35*ease(.2, .34, k));
+    through = solid ? 0. : .55;
+    float trim = max(wood, leaf);
+    c = mix(c, timber*1.5 + uHoney[1]*(.022 + .20*warm + .085*back*uGlass)*(1. - .72*leaf), trim);
+    through *= 1. - trim;
+  } else if (vKind < 2.5) {
+    vec2 q = vec2(vQ.x, fract(vQ.y*2.)) - .5; float k = khatam(q*vec2(1., .9));
+    float grid = max(line(k - .30, .035), line(k - .13, .03));
+    float flame = exp(-8.*(vQ.x - .5)*(vQ.x - .5) - 5.*(vQ.y - .4)*(vQ.y - .4));
+    c = mix(uHoney[1], uHoney[2], flame)*(.16 + .80*flame)*uGlass*(1. - .85*grid) + uHoney[0]*.05;
+  } else {
+    float sheen = pow(.5 + .5*cos((vQ.x - .35)*5.), 4.);
+    c = uHoney[0]*(.10 + .25*sheen) + uHoney[1]*.22*sheen*sheen;
+  }
+  o = vec4(safe(c), through);
+}`,
+  ],
+
+  // التوهّج: تصغير متتابع ثم تكبير متتابع
+  down: [
+    'SCREEN',
+    `
+in vec2 uv; out vec4 o; uniform sampler2D uTex; uniform vec2 uStep;
+void main() {
+  vec2 h = uStep;
+  o = (texture(uTex, uv)*4. + texture(uTex, uv - h) + texture(uTex, uv + h) + texture(uTex, uv + vec2(h.x, -h.y)) + texture(uTex, uv - vec2(h.x, -h.y)))/8.;
+  o.rgb = safe(o.rgb);
+}`,
+  ],
+  up: [
+    'SCREEN',
+    `
+in vec2 uv; out vec4 o; uniform sampler2D uTex; uniform vec2 uStep; uniform float uGain;
+void main() {
+  vec2 h = uStep; vec4 s = texture(uTex, uv + vec2(-2.*h.x, 0.)) + texture(uTex, uv + vec2(2.*h.x, 0.)) + texture(uTex, uv + vec2(0., 2.*h.y)) + texture(uTex, uv - vec2(0., 2.*h.y));
+  s += 2.*(texture(uTex, uv + h) + texture(uTex, uv - h) + texture(uTex, uv + vec2(h.x, -h.y)) + texture(uTex, uv - vec2(h.x, -h.y)));
+  o = s/12.*uGain;
+}`,
+  ],
+  grade: [
+    'SCREEN',
+    `
+in vec2 uv; out vec4 o; uniform sampler2D uTex, uBloom; uniform vec2 uSize;
+void main() {
+  vec3 c = texture(uTex, uv).rgb + texture(uBloom, uv).rgb*.22;
+  vec2 q = uv - .5; c *= 1. - .55*dot(q, q);
+  c = clamp(c*(2.51*c + .03)/(c*(2.43*c + .59) + .14), 0., 1.);
+  c = pow(c, vec3(1./2.2));
+  float grain = fract(sin(dot(uv*uSize + fract(uTime)*61., vec2(12.9898, 78.233)))*43758.5453) - .5;
+  o = vec4(c + grain*.012, 1.);                  // حبيبات خفيفة تمنع تدرّج الظلام المتكسّر
+}`,
+  ],
+};
+
+const DOT = `
+in vec4 vC; out vec4 o;
+void main() { float d = length(gl_PointCoord - .5)*2.; o = vec4(vC.rgb*vC.a*ease(1., .4, d), 0.); }`;
+const SCREEN = `
+out vec2 uv;
+void main() { uv = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); gl_Position = vec4(uv*2. - 1., 0., 1.); }`;
+const RIBBON = `
+uniform float uUnroll;
+// الأجزاء: 0 و1 طرفان طائران، 2 و3 حلقتا الفيونكة، 4 لفّة حول السيقان، 5 العقدة
+vec3 ribbon(vec2 q, float part) {
+  float s = q.x, w = q.y;
+  if (part < 1.5) {
+    float f = part*2.3, len = 1.0 - part*.16, side = 1. - part*1.62; s *= uUnroll;
+    vec3 c = vec3(side*(.05 + len*.50*pow(s, 1.25)), -1.05 - len*.80*s, .17 + .05*s);
+    c += s*vec3(.09*sin(3.6*s - uTime*.9 + f*1.7) + .08, .06*sin(5.*s - uTime*1.2 + f), .20*sin(4.4*s - uTime*1.05 + f*.8));
+    float tw = -.25*side + .9*s*side + .45*s*sin(uTime*.6 + f);
+    return c + w*(.075 + .035*s)*vec3(cos(tw)*.86, .42*side*cos(tw), sin(tw));
+  }
+  if (part < 3.5) {
+    float side = part < 2.5 ? 1. : -1., a = 6.2832*s, p = max(0., .5 - .5*cos(a)), z = sin(a)*sqrt(p), big = side > 0. ? 1. : .9;
+    p *= uUnroll;
+    float breeze = .02*sin(uTime*1.1 + side)*p;
+    vec3 c = vec3(side*(.03 + .56*big*p), -1.02 + .24*p*big - .26*p*p + .085*z*uUnroll + breeze, .17 + .12*z*uUnroll);
+    return c + w*.125*big*(.26 + .74*pow(p, .6))*normalize(vec3(-.16*side, .86, -.42));
+  }
+  float a = 6.2832*s;
+  if (part < 4.5) return vec3((.122 - .014*w*w)*cos(a), -1.02 + w*.085 + .012*sin(a*2.), (.122 - .014*w*w)*sin(a))*vec3(uUnroll, 1., uUnroll);
+  return vec3(w*.062, -1.02 + .072*cos(a)*(1. - .22*w*w), .155 + .045*sin(a)*(1. - .3*w*w));
+}
+`;
+
+/* ── تهيئة WebGL2 ─────────────────────────────────────────── */
+const canvas = $('scene');
+const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance' });
+if (!gl) throw Error('WebGL2'); // عندها تظهر الصورة بدل الرسم: asPicture في أعلى الصفحة
+const HDR = gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float');
+const COLOR = HDR ? gl.RGBA16F : gl.RGBA8;
+canvas.addEventListener('webglcontextlost', e => {
+  e.preventDefault();
+  setTimeout(() => {
+    if (gl.isContextLost()) asPicture();
+  }, 2500);
+});
+canvas.addEventListener('webglcontextrestored', () => {
+  if ($('still').hidden) location.reload();
+});
+
+const program = ([vs, fs]) => {
+  const p = gl.createProgram(),
+    parts = { DOT, SCREEN, RIBBON };
+  [
+    [gl.VERTEX_SHADER, vs],
+    [gl.FRAGMENT_SHADER, fs],
+  ].forEach(([type, src]) => {
+    const s = gl.createShader(type);
+    src = (parts[src] || src.replace('RIBBON', RIBBON)).replace(/\/\/.*/g, '');
+    gl.shaderSource(s, HEAD + src);
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s) + src);
+    gl.attachShader(p, s);
+  });
+  ['aA', 'aB', 'iA', 'iB', 'iC'].forEach((n, i) => gl.bindAttribLocation(p, i, n));
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p));
+  const send = {
+    [gl.FLOAT]: 'uniform1f',
+    [gl.FLOAT_VEC2]: 'uniform2fv',
+    [gl.FLOAT_VEC3]: 'uniform3fv',
+    [gl.FLOAT_VEC4]: 'uniform4fv',
+    [gl.SAMPLER_2D]: 'uniform1i',
+  };
+  const slots = {};
+  for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i--;) {
+    const u = gl.getActiveUniform(p, i),
+      at = gl.getUniformLocation(p, u.name);
+    slots[u.name.replace('[0]', '')] =
+      u.type === gl.FLOAT_MAT4 ? v => gl.uniformMatrix4fv(at, false, v) : v => gl[send[u.type]](at, v);
+  }
+  return (...sets) => {
+    gl.useProgram(p);
+    for (const set of sets) for (const k in set) slots[k]?.(set[k]);
+  };
+};
+const use = Object.fromEntries(Object.entries(SHADERS).map(([k, v]) => [k, program(v)]));
+
+const buffer = (data, usage = gl.STATIC_DRAW) => {
+  const b = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, b);
+  gl.bufferData(gl.ARRAY_BUFFER, data, usage);
+  return b;
+};
+// شكل = نقاط (٨ أرقام لكل نقطة) مع أو بدون مثلثات
+const shape = (data, index) => {
+  const g = { buf: buffer(new Float32Array(data)), n: index ? index.length : data.length / 8 };
+  if (index) {
+    g.idx = gl.createBuffer();
+    gl.bindVertexArray(null);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, g.idx);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(index), gl.STATIC_DRAW);
+  }
+  return g;
+};
+const crowd = n => ({ data: new Float32Array(n * 12), buf: buffer(n * 48, gl.DYNAMIC_DRAW), n });
+const upload = c => {
+  gl.bindBuffer(gl.ARRAY_BUFFER, c.buf);
+  gl.bufferSubData(gl.ARRAY_BUFFER, 0, c.data);
+};
+const pair = (g, c) => {
+  const v = gl.createVertexArray(),
+    link = (i, at, stride, div) => {
+      gl.enableVertexAttribArray(i);
+      gl.vertexAttribPointer(i, 4, gl.FLOAT, false, stride, at);
+      gl.vertexAttribDivisor(i, div);
+    };
+  gl.bindVertexArray(v);
+  gl.bindBuffer(gl.ARRAY_BUFFER, g.buf);
+  link(0, 0, 32, 0);
+  link(1, 16, 32, 0);
+  if (c) {
+    gl.bindBuffer(gl.ARRAY_BUFFER, c.buf);
+    link(2, 0, 48, 1);
+    link(3, 16, 48, 1);
+    link(4, 32, 48, 1);
+  }
+  if (g.idx) gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, g.idx);
+  gl.bindVertexArray(null);
+  const paintAll = () => {
+    gl.bindVertexArray(v);
+    g.idx
+      ? gl.drawElementsInstanced(gl.TRIANGLES, g.n, gl.UNSIGNED_SHORT, 0, c ? c.n : 1)
+      : gl.drawArraysInstanced(gl.POINTS, 0, g.n, c ? c.n : 1);
+  };
+  paintAll.free = () => {
+    gl.deleteVertexArray(v);
+    gl.deleteBuffer(g.buf);
+  };
+  return paintAll;
+};
+const blank = gl.createVertexArray();
+const cover = () => {
+  gl.bindVertexArray(blank);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+};
+
+/* ── بناء الزهرة ──────────────────────────────────────────── */
+const PETALS = []; // ٦ بتلات خارجية و٦ داخلية: [الزاوية، الطبقة]
+for (let i = 0; i < 12; i++) PETALS.push([(((i % 6) + (i < 6 ? 0 : 0.5)) * PI) / 3 + spread(0.07), i < 6 ? 0 : 1]);
+
+// حدود البتلة كخط مستوٍ حتى تتوزع النقاط عليها بمسافات متساوية
+const outline = (kind, n) => {
+  const w = u =>
+    kind > 1.5 ? 0.36 * u ** 0.75 * max(0, 1 - u) ** 0.6 : [0.6, 0.47][kind] * u ** 0.65 * sqrt(1 - 0.75 * u ** 6);
+  const path = [];
+  for (let i = 0; i <= 120; i++) path.push([0.03 + (0.97 * i) / 120, -1]);
+  if (kind < 1.5) for (let i = 1; i < 60; i++) path.push([1, i / 30 - 1]);
+  for (let i = 120; i >= 0; i--) path.push([0.03 + (0.97 * i) / 120, 1]);
+  const at = ([u, v]) => [v * w(u), (kind === 1 ? 0.7 : 1) * (u - 0.045 * v * v * u ** 4)],
+    len = [0];
+  for (let i = 1; i < path.length; i++) {
+    const a = at(path[i - 1]),
+      b = at(path[i]);
+    len.push(len[i - 1] + hypot(a[0] - b[0], a[1] - b[1]));
+  }
+  const out = [];
+  for (let j = 0, i = 1; j < n; j++) {
+    const d = ((j + 0.5) / n) * len[len.length - 1];
+    while (len[i] < d) i++;
+    const k = (d - len[i - 1]) / (len[i] - len[i - 1]);
+    out.push([mix(path[i - 1][0], path[i][0], k), mix(path[i - 1][1], path[i][1], k)]);
+  }
+  return out;
+};
+
+const petalDots = (out, phi, kind, q) => {
+  const w = u => u ** 0.65 * sqrt(1 - 0.75 * u ** 6);
+  for (const [u, v] of outline(kind, round(q.rim * (kind === 1 ? 0.75 : 1)))) out.push(u, v, phi, kind, 0, rnd(), q.size, 0);
+  if (kind > 1.5) {
+    for (let i = 0; i < q.along * 2; i++) out.push(0.05 + (0.92 * i) / q.along / 2, 0, phi, kind, 0, rnd(), q.size * 0.8, 0);
+    return;
+  }
+  for (let j = 0; j < q.veins; j++)
+    for (let i = 0; i < q.along; i++) {
+      // عروق البتلة: خطوط من الخرز
+      const v = ((j + 1) / (q.veins + 1)) * 2 - 1,
+        u = 0.1 + ((0.86 - 0.1 * abs(v)) * (i + rnd() * 0.35)) / q.along;
+      if (rnd() < 0.2 + w(u)) out.push(u, v * 0.93 + spread(0.008), phi, kind, 1, rnd(), q.size * (0.95 - 0.35 * u), 0);
+    }
+  for (let i = 0; i < q.dust;) {
+    const u = 0.15 + 0.84 * rnd();
+    if (rnd() < w(u) + 0.1) {
+      out.push(u, spread(0.95), phi, kind, 2, rnd(), q.size * (0.45 + 0.55 * rnd()), 0);
+      i++;
+    }
+  }
+};
+
+const flowerDots = q => {
+  const out = [];
+  for (const [phi, kind] of PETALS) petalDots(out, phi, kind, q);
+  for (let i = 0; i < q.heart; i++) {
+    // قلب الزهرة: ترتيب بذور دوّار الشمس
+    const r = 0.15 * sqrt((i + 0.5) / q.heart),
+      a = i * GOLDEN;
+    out.push(r * cos(a), r * sin(a), 0.06 + 0.8 * sqrt(max(0, 0.0256 - r * r)), 0, 3, rnd(), q.size * 1.05, 0);
+  }
+  for (let i = 0; i < q.stamens; i++) {
+    // الأسدية: خيوط داكنة رؤوسها ذهبية
+    const a = (i / q.stamens) * 2 * PI + spread(0.05),
+      tip = 0.19 + 0.15 * rnd(),
+      top = 0.27 + 0.12 * rnd();
+    for (let j = 0; j <= q.stalk; j++) {
+      const s = j / q.stalk,
+        r = mix(0.15, tip, s),
+        end = j === q.stalk;
+      const m = end ? q.grains : 1;
+      for (let g = 0; g < m; g++)
+        out.push(
+          r * cos(a) + (end ? spread(0.012) : 0),
+          r * sin(a) + (end ? spread(0.012) : 0),
+          mix(0.09, top, sin((s * PI) / 2)) + (end ? spread(0.01) : 0),
+          0,
+          4,
+          rnd(),
+          q.size * (end ? 1.5 : 0.7),
+          end ? 1 : s * 0.25
+        );
+    }
+  }
+  for (let i = 0; i < q.burst; i++) {
+    const a = rnd() * 2 * PI,
+      r = 0.3 + 0.9 * rnd();
+    out.push(r * cos(a), r * sin(a), 0.3 + 0.8 * rnd(), 0, 5, rnd(), q.size * 1.1, 0);
+  }
+  return out;
+};
+
+const FAR = { rim: 42, veins: 7, along: 9, dust: 26, heart: 44, stamens: 40, stalk: 2, grains: 1, burst: 26, size: 0.022 };
+const NEAR = {
+  rim: 250,
+  veins: 15,
+  along: 74,
+  dust: 640,
+  heart: 260,
+  stamens: 92,
+  stalk: 9,
+  grains: 6,
+  burst: 50,
+  size: 0.0078,
+};
+
+const petalSkin = (list, nu, nv) => {
+  const v = [],
+    idx = [];
+  for (const [phi, kind] of list) {
+    const base = v.length / 8;
+    for (let i = 0; i <= nu; i++)
+      for (let j = 0; j <= nv; j++)
+        v.push(kind > 1.5 ? i / nu : 1 - (1 - i / nu) ** 1.6, (j / nv) * 2 - 1, phi, kind, 0, 0, 0, 0);
+    for (let i = 0; i < nu; i++)
+      for (let j = 0; j < nv; j++) {
+        const a = base + i * (nv + 1) + j,
+          b = a + nv + 1;
+        idx.push(a, b, a + 1, b, b + 1, a + 1);
+      }
+  }
+  return shape(v, idx);
+};
+const single = (kind, q) => {
+  const out = [];
+  petalDots(out, 0, kind, q);
+  return shape(out);
+};
+const LOOSE = { rim: 46, veins: 5, along: 9, dust: 22, size: 0.026 },
+  GREEN = { rim: 84, along: 26, size: 0.0115 };
+
+/* ── ترتيب الباقة ─────────────────────────────────────────── */
+const HEART = [0, 0.55, 0],
+  TIE = -1.02; // مركز القبة، وارتفاع الربطة
+const heroDir = unit([0.02, 0.2, 0.97]);
+
+// نوزّع الزهور على قبة، ثم ندفعها عن بعضها حتى لا تتزاحم. الظهر البعيد لا يُرى فنتركه فارغاً
+const spots = [{ d: heroDir, r: 0.54 }]; // نترك حول الزهرة الأولى مساحة أوسع
+for (let i = 0, all = SETTINGS.flowers * 1.42; spots.length < SETTINGS.flowers && i < all; i++) {
+  const y = 1 - ((i + 0.5) / all) * 1.64,
+    a = i * GOLDEN + 0.7,
+    s = sqrt(1 - y * y),
+    z = s * sin(a);
+  if (z > -0.46) {
+    const k = rnd();
+    spots.push({
+      d: [s * cos(a), y, z],
+      r: k < 0.3 ? 0.37 + 0.05 * rnd() : k < 0.74 ? 0.29 + 0.05 * rnd() : 0.21 + 0.04 * rnd(),
+    });
+  }
+}
+for (let step = 0; step < 120; step++)
+  spots.forEach((s, i) => {
+    if (!i) return;
+    let push = [0, 0, 0];
+    spots.forEach((o, j) => {
+      const away = add(s.d, o.d, -1),
+        l = hypot(...away) || 1,
+        gap = (s.r + o.r) * 1.02;
+      if (i !== j && l < gap) push = add(push, away, ((gap - l) / l) * 0.3);
+    });
+    s.d = add(s.d, push);
+    s.d = unit([s.d[0], max(s.d[1], -0.64), max(s.d[2], -0.46)]);
+  });
+
+const bloom = (d, r, reach, n, full) => ({
+  at: [HEART[0] + d[0] * reach, HEART[1] + d[1] * reach * 0.95, HEART[2] + d[2] * reach * 0.84],
+  n,
+  r,
+  full,
+  q: facing(n, rnd() * 6),
+  kind: 0,
+  seed: 0.05 + 0.9 * rnd(),
+  start: 0,
+  pop: -9,
+});
+const flowers = spots.map(({ d, r }, i) => {
+  const n = i ? unit([d[0] * 0.85 + spread(0.13), d[1] * 0.75 + 0.1 + spread(0.13), d[2] * 0.6 + 0.62]) : unit([0.02, 0.13, 1]);
+  return bloom(d, i ? r : 0.44, i ? 0.92 + 0.13 * rnd() : 1.13, n, i ? 0.82 + 0.18 * rnd() : 1);
+});
+// نختار لكل زهرة اللون الأقل حضوراً حولها حتى تتوازن الباقة
+flowers.forEach((f, i) => {
+  const share = [1, 1.9, 2.1],
+    crowdedness = share.map(v => v * 0.5);
+  for (let j = 0; j < i; j++) {
+    const o = flowers[j],
+      l = hypot(...add(f.at, o.at, -1));
+    crowdedness[o.kind] += share[o.kind] * o.r * exp(-l * l * 3.2) * (j ? 6 : 14);
+  }
+  f.kind = i ? crowdedness.indexOf(min(...crowdedness)) : 0;
+});
+for (let i = 0; i < 8; i++) {
+  // براعم نصف مفتوحة تطلّ من أطراف الباقة
+  const a = mix(-0.12, PI + 0.12, (i + 0.5) / 8) + spread(0.12),
+    d = [cos(a), sin(a), spread(0.3)];
+  flowers.push(
+    Object.assign(bloom(d, 0.2 + 0.05 * rnd(), 1.2 + 0.14 * rnd(), unit([d[0], d[1] + 0.25, 0.35]), 0.3 + 0.22 * rnd()), {
+      kind: i % 3 === 1 ? 1 : 0,
+    })
+  );
+}
+flowers
+  .slice()
+  .sort((a, b) => dot(b.at, heroDir) - dot(a.at, heroDir))
+  .forEach((f, i, all) => {
+    f.start = f === flowers[0] ? -1 : mix(T.bloom[0], T.bloom[1] - 1.5, (i / all.length) ** 0.85) + spread(0.12);
+  });
+
+// محورا الورقة: x للخارج و z وجهها، ونحوّلهما إلى دوران
+const oriented = (x, up) => {
+  const y = unit(cross(up, x)),
+    z = cross(x, y),
+    w = sqrt(max(1e-6, 1 + x[0] + y[1] + z[2])) / 2;
+  return [(y[2] - z[1]) / w / 4, (z[0] - x[2]) / w / 4, (x[1] - y[0]) / w / 4, w];
+};
+const leaves = Array.from({ length: 15 }, (_, i) => {
+  const a = mix(-0.5, PI + 0.5, i / 14) + spread(0.08),
+    c = cos(a),
+    z = sin(a),
+    low = i % 2;
+  const out = unit([c, (low ? 0.2 : 0.62) + spread(0.12) - 0.45 * max(0, z), z * 0.6]);
+  return {
+    at: [c * 0.4, HEART[1] - (low ? 0.84 : 0.62), z * 0.32],
+    q: oriented(out, unit([-c * 0.45, 0.62, 0.7])),
+    r: 0.82 + 0.22 * rnd() - 0.42 * max(0, z),
+    seed: rnd(),
+  };
+});
+
+/* الخيوط: سيقان + جبسوفيلا + غبار */
+const threads = [];
+const dotAt = (p, t, kind, size, tone) => threads.push(p[0], p[1], p[2], t, kind, rnd(), size, tone);
+flowers.forEach((f, i) => {
+  const a = Math.atan2(f.at[2], f.at[0]),
+    k = 0.03 + 0.065 * rnd(),
+    out = [cos(a), 0, sin(a)];
+  const tie = [out[0] * k, TIE, out[2] * k],
+    top = add(f.at, f.n, -0.03 * f.r),
+    low = 0.58 + 0.34 * rnd(),
+    wide = 0.14 + 0.22 * rnd();
+  const t0 = [out[0] * 0.35, 1.5, out[2] * 0.35],
+    t1 = [f.n[0] * 0.9, f.n[1] * 0.9 + 0.45, f.n[2] * 0.7],
+    foot = [-out[0] * wide, TIE - low, -out[2] * wide];
+  for (let strand = 0; strand < 3; strand++)
+    for (let j = 0; j < 150; j++) {
+      const t = (j + rnd() * 0.5) / 150,
+        tw = strand * 2.1 + t * 9;
+      let p;
+      if (t < 0.3) {
+        const s = 1 - t / 0.3;
+        p = tie.map((v, c) => mix(v, foot[c], c === 1 ? s : s ** 1.15));
+      } else {
+        const s = (t - 0.3) / 0.7,
+          s2 = s * s,
+          s3 = s2 * s,
+          h = [2 * s3 - 3 * s2 + 1, s3 - 2 * s2 + s, 3 * s2 - 2 * s3, s3 - s2];
+        p = tie.map((v, c) => h[0] * v + h[1] * t0[c] + h[2] * top[c] + h[3] * t1[c]);
+      }
+      dotAt(add(p, [cos(tw), 0, sin(tw)], 0.011), t, 0, 0.0125 - 0.0025 * strand, i / flowers.length);
+    }
+});
+for (let i = 0; i < 24; i++) {
+  // أغصان الجبسوفيلا بين الزهور
+  const y = mix(0.96, -0.42, (i + 0.5) / 24),
+    a = i * GOLDEN + 2,
+    s = sqrt(1 - y * y),
+    d = [s * cos(a), y * 0.96, s * sin(a) * 0.84];
+  const long = 1.2 + 0.28 * rnd(),
+    side = unit(cross(d, [0, 1, 0.3])),
+    up = cross(side, d);
+  for (let j = 0; j < 18; j++) dotAt(add(HEART, d, mix(0.7, long - 0.14, j / 17)), (j / 18) * 0.5, 1, 0.01, 0);
+  for (let b = 0; b < 13; b++) {
+    const ang = b * GOLDEN,
+      w = 0.04 + 0.17 * sqrt((b + 0.5) / 13),
+      from = add(HEART, d, long - 0.24 + 0.08 * rnd());
+    const tip = add(add(add(HEART, d, long + 0.1 * rnd() - w * 0.3), side, cos(ang) * w), up, sin(ang) * w);
+    for (let j = 1; j < 6; j++)
+      dotAt(
+        from.map((v, c) => mix(v, tip[c], j / 6)),
+        0.5 + (j / 6) * 0.35,
+        1,
+        0.009,
+        0
+      );
+    dotAt(tip, 0.9, 1, 0.017 + 0.008 * rnd(), 1);
+    for (let g = 0; g < 3; g++)
+      dotAt(add(tip, unit([spread(1), spread(1), spread(1)]), 0.028), 0.86 + 0.12 * rnd(), 1, 0.008, 1);
+  }
+}
+for (let i = 0; i < 150; i++) {
+  const a = rnd() * 2 * PI,
+    r = 1 + 1.3 * rnd();
+  dotAt([r * cos(a), spread(2.4), r * sin(a) * 0.8], 0, 2, 0.008 + 0.012 * rnd(), 0);
+}
+
+/* الشريط */
+const silkSkin = (() => {
+  const v = [],
+    idx = [];
+  for (let part = 0; part < 6; part++) {
+    const base = v.length / 8,
+      n = 72,
+      m = 8;
+    for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) v.push(i / n, (j / m) * 2 - 1, part, 0, 0, 0, 0, 0);
+    for (let i = 0; i < n; i++)
+      for (let j = 0; j < m; j++) {
+        const a = base + i * (m + 1) + j,
+          b = a + m + 1;
+        idx.push(a, b, a + 1, b, b + 1, a + 1);
+      }
+  }
+  return shape(v, idx);
+})();
+const silkHem = (() => {
+  // خيط ضوء على حافتي الشريط
+  const out = [];
+  for (let part = 0; part < 5; part++)
+    for (const w of [-1, 1]) {
+      const n = [120, 110, 150, 140, 50][part];
+      for (let i = 0; i < n; i++) out.push((i + 0.5) / n, w, part, 0, 0, rnd(), 0.0105, part > 3 ? 0.22 : 0.42);
+    }
+  return shape(out);
+})();
+
+/* ── الزخارف العربية ──────────────────────────────────────── */
+// نمشي على المسار ونضع نقاطاً بمسافات متساوية. from وto: متى يظهر أول المسار وآخره
+const trace = (out, path, gap, size, tone = 1, from = 0, to = from) => {
+  const len = [0];
+  for (let i = 1; i < path.length; i++) len.push(len[i - 1] + hypot(...add(path[i], path[i - 1], -1)));
+  const all = len[len.length - 1],
+    n = max(1, round(all / gap));
+  for (let j = 0, i = 1; j <= n; j++) {
+    const d = (all * j) / n;
+    while (i < path.length - 1 && len[i] < d) i++;
+    const k = clamp((d - len[i - 1]) / (len[i] - len[i - 1] || 1));
+    out.push(...path[i - 1].map((v, c) => mix(v, path[i][c], k)), mix(from, to, j / n), size, rnd(), tone, 0);
+  }
+};
+const curve = (n, f) => Array.from({ length: n + 1 }, (_, i) => f(i / n));
+// النجمة الثمانية (الخاتم): أشهر وحدة في الزخرفة الإسلامية، مربعان متداخلان
+const khatam = (x, y, a) =>
+  curve(16, t => {
+    const i = round(t * 16),
+      r = a * (i % 2 ? 1.0824 : 1.4142);
+    return [x + r * cos((i * PI) / 8), y + r * sin((i * PI) / 8), 0];
+  });
+const quad = (x0, y0, x1, y1, kind, cell = 1) =>
+  shape(
+    [
+      [x0, y0],
+      [x1, y0],
+      [x0, y1],
+      [x1, y1],
+    ].flatMap(([x, y]) => [x, y, 0, kind, x / cell, y / cell, 0, 0]),
+    [0, 1, 2, 1, 3, 2]
+  );
+
+// الفانوس: جسم ثماني الأضلاع، فوقه هلال وسلسلة
+const lantern = (() => {
+  const ring = [
+    [0.44, 0.02],
+    [0.42, 0.05],
+    [0.37, 0.105],
+    [0.31, 0.145],
+    [0.28, 0.165],
+    [0.25, 0.15],
+    [0.21, 0.155],
+    [0.08, 0.205],
+    [-0.06, 0.185],
+    [-0.17, 0.13],
+    [-0.2, 0.15],
+    [-0.235, 0.115],
+    [-0.3, 0.045],
+    [-0.37, 0.012],
+  ];
+  const at = (i, k) => [ring[i][1] * cos((k * PI) / 4), ring[i][0], ring[i][1] * sin((k * PI) / 4)],
+    skin = [],
+    idx = [],
+    gold = [];
+  for (let k = 0; k < 8; k++) {
+    for (let i = 0; i < ring.length - 1; i++) {
+      const base = skin.length / 8,
+        glass = i > 5 && i < 9;
+      for (const [a, b] of [
+        [i, 0],
+        [i, 1],
+        [i + 1, 0],
+        [i + 1, 1],
+      ])
+        skin.push(...at(a, k + b), glass ? 2 : 3, b, (ring[a][0] + 0.17) / 0.38, 0, 0);
+      idx.push(base, base + 1, base + 2, base + 1, base + 3, base + 2);
+    }
+    trace(
+      gold,
+      ring.map((_, i) => at(i, k)),
+      0.026,
+      0.012,
+      0.55
+    );
+  }
+  for (const i of [4, 6, 9, 10])
+    trace(
+      gold,
+      curve(8, t => at(i, round(t * 8))),
+      0.022,
+      0.014,
+      0.8
+    );
+  const arc = (x, r, a) =>
+    curve(24, t => {
+      const b = mix(a, 2 * PI - a, t) + 0.5;
+      return [x * cos(0.5) + r * cos(b), 0.53 + x * sin(0.5) + r * sin(b), 0];
+    });
+  trace(gold, arc(0, 0.062, 0.7), 0.012, 0.014, 1.2);
+  trace(gold, arc(0.0214, 0.0478, 0.993), 0.012, 0.012, 1);
+  for (let i = 0; i < 70; i++) gold.push(0, 0.61 + i * 0.036, 0, 0.02 + i * 0.0138, i % 4 ? 0.01 : 0.02, rnd(), 0.55, 0);
+  return { skin: pair(shape(skin, idx)), gold: pair(shape(gold)) };
+})();
+
+// قوس مدبب من دائرتين: يعيد نقاطه من الأسفل إلى الرأس. side: يمين أو يسار، r: نصف القطر
+const pointed = ({ spring, lean, drop = 0, rise = 1 }, r, side, x0 = 0) => {
+  const a0 = -asin(drop / r),
+    a1 = acos(lean / r);
+  return curve(40, t => {
+    const a = mix(a0, a1, t);
+    return [x0 + side * (r * cos(a) - lean), spring + rise * r * sin(a), 0];
+  });
+};
+const lobes = (out, line, n, size, tone, from, to, inward = 1) => {
+  // فصوص صغيرة تتبع القوس
+  for (let i = 0; i < n; i++) {
+    const a = line[floor((i / n) * 40)],
+      b = line[floor(((i + 1) / n) * 40)],
+      m = add(a, add(b, a, -1), 0.5),
+      r = hypot(...add(b, a, -1)) / 2,
+      turn = Math.atan2(b[1] - a[1], b[0] - a[0]),
+      way = (a[0] + b[0] > 2 * line[40][0] ? -1 : 1) * inward;
+    const t = mix(from, to, i / n);
+    trace(
+      out,
+      curve(10, k => [m[0] + r * cos(turn + PI + way * PI * k), m[1] + r * sin(turn + PI + way * PI * k), 0]),
+      size * 1.7,
+      size,
+      tone,
+      t,
+      t + 0.03
+    );
+  }
+};
+
+let gate, frame, signs;
+const buildGate = A => {
+  // الوحدة هنا نصف ارتفاع الشاشة
+  if (gate) gate.all.forEach(d => d.free());
+  const w = min(0.4, A * 0.84),
+    spring = 0.1,
+    lean = w * 0.35,
+    drop = 0.15,
+    R = w + lean,
+    top = spring + sqrt(R * R - lean * lean),
+    foot = spring - drop,
+    jamb = sqrt(R * R - drop * drop) - lean;
+  const cell = w / 3,
+    studs = [],
+    gold = [],
+    shapeOf = { spring, lean, drop };
+  for (let i = 0; i < 3; i++)
+    for (let j = floor(-1.1 / cell); j * cell < top; j++) {
+      const x = (i + 0.5) * cell,
+        y = (j + 0.5) * cell;
+      studs.push(x, y, 0, 0, 0.01, rnd(), 0.9, 0);
+      for (const p of khatam(x, y, cell * 0.345)
+        .slice(0, 16)
+        .filter((_, k) => k % 2 === 0))
+        studs.push(...p, 0, 0.0055, rnd(), 0.55, 0);
+    }
+  trace(
+    studs,
+    [
+      [w - 0.007, -1.1, 0],
+      [w - 0.007, top, 0],
+    ],
+    0.013,
+    0.0055,
+    0.6
+  );
+  for (const side of [-1, 1]) {
+    for (const [off, size, tone] of [
+      [0.007, 0.0085, 1.1],
+      [0.05, 0.006, 0.7],
+      [0.062, 0.004, 0.45],
+    ])
+      trace(gold, [[side * (jamb + off), -1.1, 0], ...pointed(shapeOf, R + off, side)], size * 1.65, size, tone);
+    lobes(gold, pointed(shapeOf, R + 0.012, side), 9, 0.0046, 0.6, 0, 0, -1);
+    trace(
+      gold,
+      [
+        [side * (w + 0.068), foot - 0.05, 0],
+        [side * (w + 0.068), top + 0.085, 0],
+        [0, top + 0.085, 0],
+      ],
+      0.011,
+      0.006,
+      0.7
+    );
+  }
+  trace(gold, khatam(0, top + 0.085, 0.02), 0.009, 0.0065, 1);
+  const draw = {
+    leaf: pair(quad(0, -1.15, w, top + 0.03, 1, cell)),
+    wall: pair(quad(-A - 0.3, -1.4, A + 0.3, 1.4, 0)),
+    studs: pair(shape(studs)),
+    gold: pair(shape(gold)),
+  };
+  gate = { ...draw, all: Object.values(draw), w, top, arch: [w, spring, lean, drop] };
+};
+const buildFrame = (A, wide, x0) => {
+  // القوس الأندلسي الذي يحيط بالمشهد الأخير
+  if (frame) frame.gold.free();
+  const w = wide ? 0.66 : A - 0.045,
+    spring = wide ? 0.55 : 0.69,
+    lean = w * 0.15,
+    R = w + lean,
+    rise = (0.972 - spring) / sqrt(R * R - lean * lean),
+    out = [],
+    form = { spring, lean, rise };
+  for (const side of [-1, 1]) {
+    for (const [off, size, tone] of [
+      [0, 0.0065, 0.95],
+      [0.017, 0.0042, 0.5],
+    ])
+      trace(out, [[x0 + side * (w + off), -1, 0], ...pointed(form, R + off, side, x0)], size * 1.8, size, tone, 0, 0.75);
+    const inner = pointed(form, R - 0.012, side, x0);
+    lobes(out, inner, 15, 0.004, 0.55, 0.55, 0.78);
+    for (let i = 0; i < 12; i++)
+      for (let j = 0; j < 9; j++) {
+        // نجوم في ركني القوس
+        const x = w - 0.012 - i * 0.066,
+          y = 0.965 - j * 0.066,
+          reach = hypot(x + lean, max(0, y - spring) / rise) - R;
+        if (x > 0 && y > spring && reach > 0.045)
+          trace(out, khatam(x0 + side * x, y, 0.021), 0.0085, 0.0042, 0.55, 0.72 + 0.02 * (i + j), 0.78 + 0.02 * (i + j));
+      }
+  }
+  const hang = side => {
+    const x = w * 0.84,
+      a = acos((x + lean) / R);
+    return [x0 + side * x, spring + rise * R * sin(a)];
+  };
+  frame = { gold: pair(shape(out)), lamps: [hang(-1), hang(1)] };
+};
+
+/* ── ما يُرسم على الشاشة ───────────────────────────────────── */
+const hero = crowd(1),
+  others = crowd(flowers.length - 1),
+  greens = crowd(leaves.length),
+  loose = crowd(SETTINGS.petals);
+const farDots = shape(flowerDots(FAR)),
+  nearDots = shape(flowerDots(NEAR));
+const farSkin = petalSkin(PETALS, 8, 6),
+  nearSkin = petalSkin(PETALS, 22, 12),
+  petalSkin1 = petalSkin([[0, 0]], 8, 6),
+  leafSkin = petalSkin([[0, 2]], 12, 4);
+const starDots = [];
+for (let i = 0; i < 320; i++) starDots.push(rnd(), rnd(), rnd() ** 3 * 0.9 + 0.1, rnd(), 0, 0, 0, 0);
+const draw = {
+  heroSkin: pair(nearSkin, hero),
+  heroNear: pair(nearDots, hero),
+  heroFar: pair(farDots, hero),
+  skins: pair(farSkin, others),
+  dots: pair(farDots, others),
+  leafSkins: pair(leafSkin, greens),
+  leafDots: pair(single(2, GREEN), greens),
+  looseSkins: pair(petalSkin1, loose),
+  looseDots: pair(single(0, LOOSE), loose),
+  threads: pair(shape(threads)),
+  stars: pair(shape(starDots)),
+  silk: pair(silkSkin),
+  hem: pair(silkHem),
+};
+
+/* ── لوحات الرسم الوسيطة ──────────────────────────────────── */
+const target = (w, h, fmt = COLOR) => {
+  const tex = gl.createTexture(),
+    fb = gl.createFramebuffer();
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texStorage2D(gl.TEXTURE_2D, 1, fmt, w, h);
+  for (const [k, v] of [
+    [gl.TEXTURE_MIN_FILTER, gl.LINEAR],
+    [gl.TEXTURE_MAG_FILTER, gl.LINEAR],
+    [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE],
+    [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE],
+  ])
+    gl.texParameteri(gl.TEXTURE_2D, k, v);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+  return {
+    tex,
+    fb,
+    w,
+    h,
+    free() {
+      gl.deleteTexture(tex);
+      gl.deleteFramebuffer(fb);
+    },
+  };
+};
+const into = t => {
+  gl.bindFramebuffer(gl.FRAMEBUFFER, t ? t.fb : null);
+  gl.viewport(0, 0, t ? t.w : canvas.width, t ? t.h : canvas.height);
+};
+const bind = (unitNo, tex) => {
+  gl.activeTexture(gl.TEXTURE0 + unitNo);
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+};
+
+const moonFace = target(640, 640, gl.RGBA8);
+{
+  const pits = [],
+    roll = dice(21);
+  for (let i = 0; i < 48; i++) {
+    const a = roll() * 2 * PI,
+      z = roll() * 0.95 + 0.05,
+      s = sqrt(1 - z * z);
+    pits.push(s * cos(a), s * sin(a), z, i < 5 ? 0.13 + 0.08 * roll() : 0.025 + 0.07 * roll() ** 2);
+  }
+  gl.disable(gl.DEPTH_TEST);
+  gl.disable(gl.BLEND);
+  into(moonFace);
+  use.moon({ uPits: pits });
+  cover();
+}
+
+let W = 0,
+  H = 0,
+  ratio = 1,
+  quality = 1,
+  stage,
+  mirror,
+  chain = [];
+const finest = min(4, gl.getInternalformatParameter(gl.RENDERBUFFER, COLOR, gl.SAMPLES)[0] || 0);
+let samples = finest;
+const buildTargets = () => {
+  const w = canvas.width,
+    h = canvas.height;
+  [mirror, ...chain].forEach(t => t && t.free());
+  if (stage) {
+    gl.deleteRenderbuffer(stage.color);
+    gl.deleteRenderbuffer(stage.depth);
+    gl.deleteFramebuffer(stage.fb);
+  }
+  mirror = target(w, h);
+  stage = { w, h, fb: gl.createFramebuffer(), color: gl.createRenderbuffer(), depth: gl.createRenderbuffer() };
+  gl.bindFramebuffer(gl.FRAMEBUFFER, stage.fb);
+  gl.bindRenderbuffer(gl.RENDERBUFFER, stage.color);
+  gl.renderbufferStorageMultisample(gl.RENDERBUFFER, samples, COLOR, w, h);
+  gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, stage.color);
+  gl.bindRenderbuffer(gl.RENDERBUFFER, stage.depth);
+  gl.renderbufferStorageMultisample(gl.RENDERBUFFER, samples, gl.DEPTH_COMPONENT24, w, h);
+  gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, stage.depth);
+  chain = [];
+  for (let i = 1, a = w, b = h; i <= 5; i++) {
+    a = max(2, a >> 1);
+    b = max(2, b >> 1);
+    chain.push(target(a, b));
+  }
+};
+
+/* ── التكوين: أين تقف الكاميرا وأين توضع الكلمات ──────────── */
+const DIST = 7.4; // المسافة النهائية بين الكاميرا والباقة
+let view = {},
+  words = { line: null, name: null },
+  lineAt = T.line,
+  nameAt = T.name;
+
+const compose = () => {
+  const box = canvas.getBoundingClientRect();
+  W = max(1, box.width);
+  H = max(1, box.height);
+  ratio = min(devicePixelRatio || 1, 2) * quality;
+  canvas.width = max(16, round(W * ratio));
+  canvas.height = max(16, round(H * ratio));
+  buildTargets();
+  // نحسب التكبير بحيث يتسع المشهد كله: السطر في الأعلى، الباقة، ثم الاسم، وتحته مكان للأزرار
+  const aspect = W / H,
+    wide = aspect > 1.05,
+    [high, low] = wide ? [2.42, -2.02] : [2.96, -3.02];
+  const bar = $('bar').hidden ? 10 : 54,
+    room = H - bar - 6;
+  const u = min(room / (high - low), W / (wide ? 5.6 : 3.24)),
+    t = H / (2 * DIST * u);
+  const lookY = (high + low) / 2 + (6 + room / 2 - H / 2) / u;
+  view = { aspect, wide, t, u, lookY, shift: wide ? -min(0.42, 0.2 * aspect) : 0, proj: perspective(t, aspect, 0.1, 40) };
+  buildGate(aspect);
+  buildFrame(aspect, wide, wide ? view.shift * aspect : 0);
+  // مكان العنوان والزر فوق البوابة
+  const put = (name, v) => $('cover').style.setProperty(name, v);
+  put('--title', `${50 - ((gate.top + 0.085 + 1) / 2) * 50}%`);
+  put('--knob', '53%');
+  put('--letters', `${round(min(H * 0.058, W * 0.13))}px`);
+  write();
+};
+
+/* ── الكلمات ──────────────────────────────────────────────── */
+const INK = { line: [linear('#c99aa8'), linear('#ffd9d6'), linear(IVORY)].flat(), name: HONEY.map(linear).flat() };
+const pen = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+
+const fontOf = (weight, size) => `${weight} ${size}px Amiri, "Geeza Pro", "Noto Naskh Arabic", serif`;
+
+// نختار الحجم المناسب للكلام، ونقسمه على سطرين إذا طال
+const fit = (text, weight, size, room) => {
+  if (!text) return null;
+  pen.font = fontOf(weight, 100);
+  const wide = t => pen.measureText(t).width / 100,
+    parts = text.split(' ');
+  let rows = [text],
+    longest = wide(text);
+  if (longest * size > room && weight < 700 && parts.length > 1) {
+    size *= 0.76;
+    longest = Infinity;
+    for (let i = 1; i < parts.length; i++) {
+      const two = [parts.slice(0, i).join(' '), parts.slice(i).join(' ')],
+        w = max(...two.map(wide));
+      if (w < longest) {
+        longest = w;
+        rows = two;
+      }
+    }
+  }
+  size = min(size, room / longest);
+  return { rows, weight, size, wide: longest * size, tall: size * (rows.length * 1.4 - 0.4) };
+};
+
+const letters = (made, cx, cy) => {
+  if (!made) return null;
+  const { rows, weight, size } = made,
+    big = weight === 700,
+    rtl = /[\u0590-\u08FF]/.test(rows[0]);
+  const k = ratio,
+    pad = size * 0.35,
+    lead = size * 1.4,
+    w = made.wide + pad * 2,
+    h = lead * rows.length + size * 0.9;
+  const c = pen.canvas;
+  c.width = round(w * k);
+  c.height = round(h * k);
+  pen.scale(k, k);
+  pen.font = fontOf(weight, size);
+  pen.fillStyle = '#fff';
+  pen.textAlign = 'center';
+  pen.textBaseline = 'alphabetic';
+  pen.direction = rtl ? 'rtl' : 'ltr';
+  rows.forEach((r, i) => pen.fillText(r, w / 2, size * 1.12 + i * lead));
+
+  // نوزّع النقاط: خرز على حدود الحروف ثم غبار داخلها
+  const px = pen.getImageData(0, 0, c.width, c.height).data,
+    ink = (x, y) => (x < 0 || y < 0 || x >= c.width || y >= c.height ? 0 : px[(y * c.width + x) * 4 + 3]);
+  let top = c.height,
+    low = 0,
+    near = c.width,
+    away = 0;
+  const rim = [],
+    body = [];
+  for (let y = 0; y < c.height; y++)
+    for (let x = 0; x < c.width; x++)
+      if (ink(x, y) > 127) {
+        if (y < top) top = y;
+        if (y > low) low = y;
+        if (x < near) near = x;
+        if (x > away) away = x;
+        (ink(x - 1, y) > 127 && ink(x + 1, y) > 127 && ink(x, y - 1) > 127 && ink(x, y + 1) > 127 ? body : rim).push([x, y]);
+      }
+  const roll = dice(3),
+    dots = [],
+    shuffle = a => {
+      for (let i = a.length; i > 1;) {
+        const j = floor(roll() * i--);
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    };
+  const scatter = (list, gap, edge) => {
+    const grid = new Map(),
+      cell = (x, y) => floor(x / gap) * 8192 + floor(y / gap);
+    for (const [x, y] of shuffle(list)) {
+      let free = true;
+      for (let i = -1; i < 2 && free; i++)
+        for (let j = -1; j < 2 && free; j++)
+          for (const [a, b] of grid.get(cell(x + i * gap, y + j * gap)) || [])
+            if (hypot(a - x, b - y) < gap) {
+              free = false;
+              break;
+            }
+      if (!free) continue;
+      const id = cell(x, y);
+      grid.has(id) ? grid.get(id).push([x, y]) : grid.set(id, [[x, y]]);
+      const f = flowers[floor(roll() * flowers.length)],
+        along = x / c.width,
+        r = 0.02 + 0.98 * roll();
+      dots.push(
+        cx - W / 2 - w / 2 + x / k,
+        H / 2 - (cy - (top + low) / 2 / k + y / k),
+        rtl ? 1 - along : along,
+        edge ? r : -r,
+        ...f.at,
+        (edge ? 1.15 : 0.9) * (big ? 1.25 : 0.82)
+      );
+    }
+  };
+  if (big) {
+    scatter(rim, 2.6 * k, true);
+    scatter(body, 3 * k, false);
+  } else scatter(rim.concat(body), 1.5 * k, false);
+
+  const tex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  for (const [a, b] of [
+    [gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR],
+    [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE],
+    [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE],
+  ])
+    gl.texParameteri(gl.TEXTURE_2D, a, b);
+  const g = shape(dots),
+    y0 = cy - (top + low) / 2 / k;
+  return {
+    tex,
+    draw: pair(g),
+    rtl,
+    ink: [cx - w / 2 + near / k, cx - w / 2 + away / k, cy],
+    puff: Math.log2(max(1, size * k * 0.055)),
+    box: [(cx - w / 2) / (W / 2) - 1, 1 - (y0 + h) / (H / 2), w / (W / 2), h / (H / 2)],
+  };
+};
+
+const write = () => {
+  for (const k in words)
+    if (words[k]) {
+      gl.deleteTexture(words[k].tex);
+      words[k].draw.free();
+    }
+  const { u, wide, lookY } = view,
+    down = y => H / 2 - (y - lookY) * u; // من وحدات المشهد إلى بكسل
+  if (wide) {
+    const x = W * 0.77,
+      room = W * 0.4,
+      line = fit(SETTINGS.line, 400, clamp(H * 0.072, 20, 64), room),
+      name = fit(SETTINGS.name, 700, clamp(H * 0.27, 40, 260), room);
+    const a = line ? line.tall + H * 0.07 : 0,
+      b = name ? name.tall : 0,
+      y = H * 0.47 - (a + b) / 2;
+    words.line = letters(line, x, y + (line ? line.tall / 2 : 0));
+    words.name = letters(name, x, y + a + b / 2);
+  } else {
+    words.line = letters(fit(SETTINGS.line, 400, clamp(u * 0.33, 20, 56), W * 0.74), W / 2, down(2.62));
+    words.name = letters(fit(SETTINGS.name, 700, clamp(u * 1.02, 40, 220), W * 0.8), W / 2, down(-2.53));
+  }
+  $('said').textContent = [SETTINGS.line, SETTINGS.name].filter(Boolean).join(' ');
+
+  // نجمتان وخطان على جانبي الاسم مثل عناوين المخطوطات
+  if (signs) signs.free();
+  const out = [],
+    half = H / 2,
+    room = wide ? W : W * 0.97;
+  if (words.name)
+    for (const side of [-1, 1]) {
+      const [l, r, cy] = words.name.ink,
+        x = side < 0 ? l - 24 : r + 24,
+        y = (half - cy) / half - 0.004,
+        at = px => (px - W / 2) / half;
+      if (abs(x + side * 34 - W / 2) > room / 2) continue;
+      trace(out, khatam(at(x), y, 6.6 / half), 3.2 / half, 2 / half, 1.1, 0, 0.3);
+      trace(out, khatam(at(x), y, 2.6 / half), 2.4 / half, 1.5 / half, 0.8, 0.2, 0.3);
+      for (let i = 0; i < 9; i++)
+        out.push(at(x + side * (15 + i * 5)), y, 0, 0.3 + i * 0.07, (2.4 - i * 0.16) / half, rnd(), 1 - i * 0.09, 0);
+    }
+  signs = pair(shape(out.length ? out : [0, 0, 0, 9, 0, 0, 0, 0]));
+};
+
+/* ── اللون ────────────────────────────────────────────────── */
+let paint = {},
+  goal = {};
+const dye = name => {
+  const t = THEMES[name] || THEMES.rose,
+    all = (...list) => list.map(linear).flat();
+  goal = {
+    uTint: all(...t.main, ...t.light, ...t.accent, ...LEAF),
+    uSilk: all(...t.silk),
+    uSky: all(...t.sky),
+    uAura: linear(t.aura),
+    uStem: all('#1f5a4c', t.main[2]),
+    uIvory: linear(IVORY),
+    uHoney: all(...HONEY),
+  };
+  if (!paint.uTint) settle();
+};
+const settle = () => {
+  paint = Object.fromEntries(Object.entries(goal).map(([k, v]) => [k, v.slice()]));
+};
+
+/* ── البتلات المتطايرة ────────────────────────────────────── */
+const gust = [0, 0];
+const drift = Array.from({ length: SETTINGS.petals }, (_, i) => ({
+  i,
+  wait: T.bloom[0] + 0.6 + i * 0.13,
+  on: false,
+  p: [0, 0, 0],
+  v: [0, 0, 0],
+  axis: unit([spread(1), spread(1), spread(1)]),
+  a: rnd() * 6,
+  w: 0,
+  r: 0.1,
+  kind: 0,
+  seed: rnd(),
+  age: 0,
+}));
+const release = (d, from, push = 1) => {
+  const f = from || flowers[floor(rnd() * flowers.length)],
+    c = cos(yaw),
+    s = sin(yaw),
+    p = add(f.at, f.n, 0.08);
+  const n = [c * f.n[0] + s * f.n[2], f.n[1], c * f.n[2] - s * f.n[0]];
+  Object.assign(d, {
+    on: true,
+    age: 0,
+    p: [c * p[0] + s * p[2], p[1], c * p[2] - s * p[0]],
+    v: add([0.1, 0.05, 0], n, push * (0.25 + 0.35 * rnd())),
+    w: 1.2 + 2 * rnd(),
+    r: 0.11 + 0.075 * rnd(),
+    kind: f.kind,
+  });
+};
+
+/* ── الحركة ───────────────────────────────────────────────── */
+let now = 0,
+  clock = 0,
+  opened = false; // now يجري دائماً، وclock يبدأ لحظة الضغط على الزر
+let yaw = 0,
+  turnBy = 0,
+  turnSpeed = 0,
+  wave = null,
+  nextWave = T.end + 0.2;
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const live = dt => {
+  now += dt;
+  if (opened) clock += dt;
+  if (!dragging) {
+    turnBy += turnSpeed * dt;
+    turnSpeed *= exp(-dt * 1.6);
+    turnBy *= exp(-dt * 0.1);
+  }
+  yaw = mix(-0.75, 0.15 * sin((clock - T.pull[1]) * 0.24), ramp(clock, [0, T.pull[1] + 0.6])) + 0.95 * Math.tanh(turnBy); // ظهر الباقة فارغ، فنحدّ الدوران
+  gust[0] *= exp(-dt * 1.5);
+  gust[1] *= exp(-dt * 1.5);
+  const k = 1 - exp(-dt * 3);
+  for (const key in goal) for (let i = 0; i < goal[key].length; i++) paint[key][i] += (goal[key][i] - paint[key][i]) * k;
+
+  // موجة ضوء تنطلق من الزهرة الأولى بعد اكتمال الاسم، ثم من زهرة عشوائية كل حين
+  if (clock > nextWave) shake(flowers[clock < T.end + 3 ? 0 : floor(rnd() * 12)], 3);
+
+  flowers.forEach((f, i) => {
+    const t = clock - f.start,
+      b = ramp(t, [0, 1.6]),
+      pop = clock - f.pop;
+    const grow = i ? clamp(t / 0.75) : 1,
+      size = grow * grow * (3 - 2 * grow) * (1 + 0.12 * sin(PI * clamp(t / 1.5)) * (i ? 1 : 0));
+    const open = i ? f.full * b : mix(0.52, 1, ramp(clock, [0.8, 4.2]));
+    let glow = i ? 0.9 * exp(-max(0, t - 0.5) * 1.7) * b : 0;
+    if (wave) {
+      const d = hypot(...add(f.at, wave.at, -1)) - (clock - wave.t) * 1.7;
+      glow += 1.3 * exp(-d * d * 22) * exp(-(clock - wave.t) * 0.9);
+    }
+    glow += 0.9 * exp(-pop * 2.2);
+    const c = i ? others : hero,
+      at = i ? (i - 1) * 12 : 0;
+    c.data.set(
+      [
+        ...f.at,
+        f.r * size,
+        ...f.q,
+        open + 0.025 * sin(clock * 0.8 + f.seed * 20) - 0.22 * exp(-pop * 3) * sin(min(pop * 6, PI)),
+        f.kind + f.seed * 0.98 + 0.01,
+        glow,
+        i || pop < 9 ? min(max(t, 0), pop) : 9,
+      ],
+      at
+    );
+  });
+
+  leaves.forEach((l, i) => {
+    const t = ramp(clock, [T.leaves[0] + i * 0.05, T.leaves[1]]);
+    greens.data.set(
+      [...l.at, l.r * t, ...l.q, 0.85 + 0.06 * sin(clock * 0.7 + l.seed * 9), 3 + l.seed * 0.9 + 0.05, 0, 9],
+      i * 12
+    );
+  });
+
+  drift.forEach((d, i) => {
+    if (!d.on) {
+      if (clock > d.wait) release(d);
+      else {
+        loose.data.fill(0, i * 12, i * 12 + 12);
+        return;
+      }
+    }
+    d.age += dt;
+    d.a += d.w * dt;
+    const breeze = 0.2 + 0.13 * sin(clock * 0.37 + d.seed * 6);
+    d.v[0] += (breeze + gust[0] - d.v[0]) * dt * 0.8;
+    d.v[1] += (-0.13 + 0.1 * sin(clock * 1.1 + d.seed * 30) + gust[1] - d.v[1]) * dt * 0.9;
+    d.v[2] += (0.1 * sin(clock * 0.8 + d.seed * 50) - d.v[2]) * dt * 0.8;
+    d.p = add(d.p, d.v, dt);
+    if (d.age > 14 || d.p[1] < -3.4 || abs(d.p[0]) > 3.6) {
+      d.on = false;
+      d.wait = clock + rnd() * 2.5;
+    }
+    const seen = min(1, d.age * 1.6) * clamp((14 - d.age) * 0.8);
+    loose.data.set(
+      [...d.p, d.r * seen, ...spin(d.axis, d.a), 0.72 + 0.12 * sin(clock + d.seed * 9), d.kind + d.seed * 0.98 + 0.01, 0, 9],
+      i * 12
+    );
+  });
+  [hero, others, greens, loose].forEach(upload);
+};
+
+const cameraNow = () => {
+  const e = ramp(clock, T.pull),
+    s = e * e * (3 - 2 * e),
+    c = cos(yaw),
+    k = sin(yaw),
+    h = flowers[0],
+    tall = (h.at[1] - TIE) ** 2 * 0.014;
+  const spin3 = p => [c * p[0] + k * p[2], p[1], c * p[2] - k * p[0]];
+  const near = (h.r * 1.15) / (view.t * min(view.aspect, 1)),
+    n = spin3(h.n),
+    look = [0, view.lookY, 0];
+  const lean = [sin(now * 0.7 + h.at[2]) + 0.4 * sin(now * 1.3 + h.at[0] * 2), 0, 0.6 * cos(now * 0.55 + h.at[0])]; // نفس ميل الهواء في الشيدر
+  const from = add(spin3(add(h.at, lean, tall)), n, 0.15),
+    at = [0, 1, 2].map(i => mix(from[i], look[i], s));
+  const dir = unit([0, 1, 2].map(i => mix(n[i], [0, 0.055, 1][i], s))),
+    far = near * (DIST / near) ** s;
+  return { eye: add(at, dir, far), at, far, zoom: s };
+};
+
+const STILL = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+// مصفوفة وضع قطعة: مكان، حجم، دوران حول محورها، ميل، وانعكاس
+const model = (x, y, z, s, ry = 0, rz = 0, flip = 1) => {
+  const c = cos(ry),
+    n = sin(ry),
+    d = cos(rz),
+    m = sin(rz);
+  return [
+    d * c * s * flip,
+    m * c * s * flip,
+    -n * s * flip,
+    0,
+    -m * s,
+    d * s,
+    0,
+    0,
+    d * n * s,
+    m * n * s,
+    c * s,
+    0,
+    x,
+    y,
+    z,
+    1,
+  ];
+};
+// فانوس معلّق: (x، y) نقطة التعليق بوحدة نصف الشاشة
+const paintLamp = (flat, x, y, chain, size, swing, light, fade, z = -1) => {
+  const t = view.t,
+    px = x + chain * sin(swing) * 1,
+    py = y - chain * cos(swing),
+    at = [px + size * 0.44 * sin(swing), py - size * 0.44 * cos(swing)];
+  const set = { uModel: model(at[0] * t, at[1] * t, z, size * t, now * 0.22 + x * 3, swing), uScale: size * t };
+  gl.enable(gl.DEPTH_TEST);
+  gl.depthMask(true);
+  gl.clear(gl.DEPTH_BUFFER_BIT);
+  gl.disable(gl.BLEND);
+  use.pane(flat, paint, set, {
+    uGlass: light * (0.92 + 0.08 * sin(now * 7 + x * 9)),
+    uLamp: 0,
+    uLampAt: [0, 0],
+    uArch: gate.arch,
+  });
+  lantern.skin();
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.ONE, gl.ONE);
+  gl.depthMask(false);
+  use.gilt(flat, paint, { ...set, uDraw: (0.02 + ((chain / size - 0.17) / 0.036) * 0.0138) / 1.05, uLight: fade, uHead: 0 });
+  lantern.gold();
+};
+// البوابة: يدور المصراعان إلى الداخل ثم تعبر الكاميرا من بينهما
+const paintGate = flat => {
+  const swing = 1.8 * ramp(clock, [0.1, 2.2]),
+    z = mix(-1, -0.12, ramp(clock, [0.7, T.gate[1]]) ** 1.5),
+    t = view.t,
+    fade = 1 - ramp(clock, [1.9, T.gate[1]]);
+  const breath = 0.86 + 0.14 * sin(now * 1.3),
+    glass = (breath + 1.5 * ramp(clock, [0, 0.8])) * fade,
+    lampY = gate.top - 0.3;
+  const doors = [-1, 1].map(side => ({ uModel: model(side * gate.w * t, 0, z - 0.004, t, -side * swing, 0, -side) }));
+  gl.enable(gl.DEPTH_TEST);
+  gl.depthMask(true);
+  gl.clear(gl.DEPTH_BUFFER_BIT);
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.ONE, gl.SRC_ALPHA); // الزجاج يمرّر جزءاً من الضوء خلفه
+  use.pane(flat, paint, { uGlass: glass, uLamp: breath * fade, uLampAt: [0, lampY], uArch: gate.arch });
+  for (const d of doors) {
+    use.pane(d);
+    gate.leaf();
+  }
+  use.pane({ uModel: model(0, 0, z, t) });
+  gate.wall();
+  gl.depthMask(false);
+  gl.blendFunc(gl.ONE, gl.ONE);
+  use.gilt(flat, paint, { uScale: t, uDraw: 1, uLight: 0.75 * fade, uHead: 0 });
+  for (const d of doors) {
+    use.gilt(d);
+    gate.studs();
+  }
+  use.gilt({ uModel: model(0, 0, z, t), uLight: 0.9 * fade });
+  gate.gold();
+  const up = ramp(clock, [0.2, 1.6]) * 1.4;
+  paintLamp(flat, 0, gate.top + up, 0.075, 0.27, 0.05 * sin(now * 1.1), breath, 0.9 * fade, -0.97);
+  // على الشاشات العريضة: فوانيس أخرى على الجدار
+  if (view.wide)
+    [
+      [-0.78, 0.55, 0.22],
+      [0.78, 0.55, 0.22],
+      [-1.25, 0.25, 0.3],
+      [1.25, 0.25, 0.3],
+    ].forEach(([x, chain, size], i) =>
+      paintLamp(flat, x, 1.02 + up, chain, size, 0.04 * sin(now * 0.9 + i), breath * 0.9, 0.8 * fade, -0.97)
+    );
+};
+
+const paintFrame = () => {
+  const cam = cameraNow(),
+    h = canvas.height,
+    px = h / (2 * view.t),
+    shift = [view.shift * cam.zoom, 0],
+    mat = lookAt(cam.eye, cam.at);
+  view.mat = mat;
+  view.now = shift;
+  const space = {
+    uTime: now,
+    uView: mat,
+    uProj: view.proj,
+    uShift: shift,
+    uPx: px,
+    uDot: 1.25 * ratio,
+    uYaw: yaw,
+    uEye: cam.eye,
+    uDepth: [cam.far + 0.95, cam.far - 0.5],
+  };
+  const rise = ramp(clock, T.moon),
+    u = view.u * ratio,
+    size = [canvas.width, h];
+  const moon = [
+    canvas.width * (0.5 + shift[0] / 2) + u * mix(-0.9, 0.36, rise),
+    h / 2 + u * (mix(-0.6, 0.97, rise) - view.lookY),
+    u * mix(2.1, 1.33, ramp(clock, [T.moon[0], T.moon[1] + 1])),
+    rise,
+  ];
+  const nearness = clamp(((flowers[0].r * H) / (2 * view.t) / cam.far - 74) / 90); // قرب الزهرة الأولى: نبدّل بين نقاطها الدقيقة والبسيطة
+
+  into(stage);
+  gl.disable(gl.DEPTH_TEST);
+  gl.disable(gl.BLEND);
+  bind(0, moonFace.tex);
+  // وهج خلف الباب: خافت أثناء الانتظار، ويشتد لحظة الفتح
+  const burst = 0.05 * (1 - ramp(clock, [1, 2])) + 0.42 * ramp(clock, [0.1, 0.9]) * (1 - ramp(clock, [0.9, 2.1]));
+  use.sky(paint, { uTime: now, uMoon: moon, uSize: size, uFace: 0, uBurst: burst });
+  cover();
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.ONE, gl.ONE);
+  use.stars({
+    uTime: now,
+    uMoon: moon,
+    uSize: size,
+    uDot: 1.15 * ratio,
+    uSee: 0.9 * ramp(clock, [3.5, 8]),
+    uDrift: [-yaw * 0.06, 0],
+  });
+  draw.stars();
+
+  gl.disable(gl.BLEND);
+  gl.enable(gl.DEPTH_TEST);
+  gl.depthMask(true);
+  gl.clear(gl.DEPTH_BUFFER_BIT);
+  const form = mix(0.104, 1, ramp(clock, T.form)),
+    swirl = mix((now * 0.3) % (2 * PI), 2 * PI, ramp(clock, T.form));
+  use.skin(space, paint, { uForm: form, uLoose: 0 });
+  draw.heroSkin();
+  use.skin({ uForm: 1 });
+  draw.skins();
+  draw.leafSkins();
+  use.skin({ uLoose: 1 });
+  draw.looseSkins();
+  use.silk(space, paint, { uUnroll: ramp(clock, T.silk) });
+  draw.silk();
+
+  gl.enable(gl.BLEND);
+  gl.depthMask(false);
+  use.threads(space, paint, { uGrow: [ramp(clock, T.stems), ramp(clock, T.spray), ramp(clock, [T.bloom[0], T.end])] });
+  draw.threads();
+  use.beads(space, paint, { uForm: form, uSwirl: opened && form === 1 ? 0 : swirl, uLoose: 0, uFade: nearness });
+  if (nearness > 0.01) draw.heroNear();
+  use.beads({ uFade: 1 - nearness });
+  if (nearness < 0.99) draw.heroFar();
+  use.beads({ uForm: 1, uFade: 1 });
+  draw.dots();
+  draw.leafDots();
+  use.beads({ uLoose: 1 });
+  draw.looseDots();
+  use.hem(space, paint, { uUnroll: ramp(clock, T.silk) });
+  draw.hem();
+
+  // كل ما يلي ملتصق بالشاشة لا بالباقة: القوس والفوانيس والبوابة
+  const flat = { uTime: now, uView: STILL, uProj: view.proj, uShift: [0, 0], uPx: px, uDot: 1.25 * ratio, uYaw: 0 };
+  if (clock > T.lamps[0]) {
+    const lit = ramp(clock, [T.lamps[1] - 1.2, T.lamps[1] + 0.4]);
+    frame.lamps.forEach(([x, y], i) => {
+      const drop = ramp(clock, [T.lamps[0] + i * 0.5, T.lamps[1] + i * 0.5]),
+        size = view.wide ? 0.2 : 0.165,
+        chain = size * (i ? 1.0 : 1.5);
+      paintLamp(
+        flat,
+        x,
+        mix(1.45, y, drop),
+        chain,
+        size,
+        0.055 * sin(now * 1.15 + i * 2) + 0.25 * (1 - drop) * sin(now * 2.4 + i),
+        0.1 + 0.95 * lit,
+        0.9
+      );
+    });
+  }
+  if (clock > T.frame[0]) {
+    gl.disable(gl.DEPTH_TEST);
+    use.gilt(flat, paint, {
+      uModel: model(0, 0, -1, view.t),
+      uScale: view.t,
+      uDraw: ramp(clock, T.frame),
+      uLight: 0.85,
+      uHead: clock < T.frame[1] ? 1 : 0,
+    });
+    frame.gold();
+    use.gilt({ uDraw: ramp(clock, [T.frame[0] + 0.6, T.frame[1]]), uLight: 1 });
+    signs();
+  }
+
+  gl.disable(gl.DEPTH_TEST);
+  for (const [key, from, span, arc] of [
+    ['line', lineAt, 2.3, 0.16],
+    ['name', nameAt, 3.8, 0.1],
+  ]) {
+    const w = words[key],
+      p = clamp((clock - from) / span);
+    if (!w || !p) continue;
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    bind(0, w.tex);
+    use.ink({
+      uTime: now,
+      uText: 0,
+      uBox: w.box,
+      uP: ramp(p, [0.42, 1]),
+      uFill: key === 'name' ? 0.55 : 0.85,
+      uDir: [w.rtl ? 0 : 1, key === 'name' ? 1 : 0],
+      uPuff: w.puff,
+      uInk: INK[key],
+    });
+    gl.bindVertexArray(blank);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.blendFunc(gl.ONE, gl.ONE);
+    use.words(space, { uP: p, uArc: arc, uRest: key === 'name' ? 0.55 : 0.16, uHalf: [W / 2, H / 2], uInk: INK[key] });
+    w.draw();
+  }
+
+  if (clock < T.gate[1]) paintGate(flat);
+
+  // دمج الصورة ثم التوهّج ثم الألوان النهائية
+  gl.disable(gl.BLEND);
+  gl.bindFramebuffer(gl.READ_FRAMEBUFFER, stage.fb);
+  gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, mirror.fb);
+  gl.blitFramebuffer(0, 0, stage.w, stage.h, 0, 0, stage.w, stage.h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+  gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, [gl.COLOR_ATTACHMENT0, gl.DEPTH_ATTACHMENT]);
+  let src = mirror;
+  for (const t of chain) {
+    into(t);
+    bind(0, src.tex);
+    use.down({ uTex: 0, uStep: [0.5 / t.w, 0.5 / t.h] });
+    cover();
+    src = t;
+  }
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.ONE, gl.ONE);
+  for (let i = chain.length - 1; i > 0; i--) {
+    into(chain[i - 1]);
+    bind(0, chain[i].tex);
+    use.up({ uTex: 0, uStep: [0.5 / chain[i].w, 0.5 / chain[i].h], uGain: 0.82 });
+    cover();
+  }
+  gl.disable(gl.BLEND);
+  into(null);
+  bind(0, mirror.tex);
+  bind(1, chain[0].tex);
+  use.grade({ uTime: now, uTex: 0, uBloom: 1, uSize: size });
+  cover();
+};
+
+/* ── اللمس ────────────────────────────────────────────────── */
+let dragging = false,
+  last = null,
+  moved = 0;
+canvas.addEventListener('pointerdown', e => {
+  if (clock < T.pull[0]) return;
+  dragging = true;
+  moved = 0;
+  last = [e.clientX, e.clientY, e.timeStamp];
+  wake();
+});
+addEventListener('pointermove', e => {
+  if (!dragging) return;
+  const dx = e.clientX - last[0],
+    dy = e.clientY - last[1],
+    dt = max(8, e.timeStamp - last[2]) / 1000;
+  moved += abs(dx) + abs(dy);
+  turnBy += dx * 0.006;
+  turnSpeed = clamp((dx * 0.006) / dt, -4, 4);
+  gust[0] = clamp(gust[0] + dx * 0.012, -2.2, 2.2);
+  gust[1] = clamp(gust[1] - dy * 0.008, -1.4, 1.4);
+  last = [e.clientX, e.clientY, e.timeStamp];
+});
+const lift = e => {
+  if (!dragging) return;
+  dragging = false;
+  if (e.type === 'pointerup' && moved < 9) tap(e.clientX, e.clientY);
+};
+addEventListener('pointerup', lift);
+addEventListener('pointercancel', lift);
+
+const tap = (x, y) => {
+  // لمس زهرة: تنفض غبارها وتنتقل الموجة لجاراتها
+  if (clock < T.bloom[0]) return;
+  const box = canvas.getBoundingClientRect(),
+    c = cos(yaw),
+    s = sin(yaw);
+  x -= box.left;
+  y -= box.top;
+  let best = null,
+    near = Infinity;
+  for (const f of flowers) {
+    if (clock < f.start + 0.5) continue;
+    const v = times(view.mat, [c * f.at[0] + s * f.at[2], f.at[1], c * f.at[2] - s * f.at[0]]),
+      p = times(view.proj, v);
+    const sx = ((p[0] / p[3] + view.now[0] + 1) * W) / 2,
+      sy = ((1 - p[1] / p[3]) * H) / 2,
+      r = (f.r * H) / (2 * view.t) / -v[2];
+    if (hypot(sx - x, sy - y) < r && -v[2] < near) {
+      near = -v[2];
+      best = f;
+    }
+  }
+  if (best) shake(best, 5);
+};
+const shake = (f, petals) => {
+  f.pop = clock;
+  wave = { at: f.at, t: clock };
+  nextWave = clock + 9;
+  drift
+    .slice()
+    .sort((a, b) => b.age - a.age)
+    .slice(0, petals)
+    .forEach(d => release(d, f, 1.7));
+};
+
+/* ── الأزرار ──────────────────────────────────────────────── */
+let sleep = 0;
+const wake = () => {
+  // الأزرار تظهر بعد انتهاء العرض، ثم عند كل لمسة، وتختفي وحدها
+  if (clock < T.bar) return;
+  $('hint').classList.remove('on');
+  $('song').classList.remove('on');
+  $('bar').classList.add('on');
+  clearTimeout(sleep);
+  sleep = setTimeout(() => {
+    if (!$('bar').contains(document.activeElement)) $('bar').classList.remove('on');
+  }, 9000);
+};
+$('bar').addEventListener('focusin', wake);
+
+const KEY = 'bouquet ' + SETTINGS.name + SETTINGS.line;
+const save = () => {
+  try {
+    localStorage.setItem(KEY, JSON.stringify([SETTINGS.name, SETTINGS.line, SETTINGS.theme]));
+  } catch {}
+};
+try {
+  const [name, line, theme] = JSON.parse(localStorage.getItem(KEY)) || [SETTINGS.name, SETTINGS.line, SETTINGS.theme];
+  Object.assign(SETTINGS, { name: String(name), line: String(line), theme: THEMES[theme] ? theme : SETTINGS.theme });
+} catch {}
+
+/* الموسيقى: نحمّلها أثناء الغلاف حتى تبدأ فور الضغط */
+const music = $('music');
+if (music.src.endsWith('.mp3')) {
+  fetch(music.src)
+    .then(r => (r.ok ? r.blob() : Promise.reject()))
+    .then(b => {
+      if (!opened) music.src = URL.createObjectURL(b);
+    })
+    .catch(() => {});
+}
+music.onended = () =>
+  setTimeout(() => {
+    if (!document.hidden && opened) music.play().catch(() => {});
+  }, 1200);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) music.pause();
+  else if (opened && !music.ended) music.play().catch(() => {});
+});
+$('mute').onclick = () => {
+  music.muted = !music.muted;
+  $('mute').textContent = music.muted ? 'تشغيل الصوت' : 'كتم الصوت';
+  wake();
+};
+// إذا سبقت الموسيقى الرسم أو تأخرت عنه نسرّع المشهد أو نبطئه قليلاً حتى يلتقيا
+const pace = () =>
+  !music.paused && music.currentTime > 0.05 && clock < T.bar ? clamp(1 + (music.currentTime - clock) * 1.5, 0.5, 3) : 1;
+
+const replay = () => {
+  clock = turnBy = turnSpeed = 0;
+  wave = null;
+  nextWave = T.end + 0.2;
+  lineAt = T.line;
+  nameAt = T.name;
+  opened = playing = true;
+  for (const id of ['bar', 'hint', 'song']) $(id).classList.remove('on');
+  $('cover').classList.add('gone');
+  $('play').disabled = true;
+  flowers.forEach(f => {
+    f.pop = -9;
+  });
+  drift.forEach((d, i) => {
+    d.on = false;
+    d.wait = T.bloom[0] + 0.6 + i * 0.13;
+  });
+};
+const begin = () => {
+  music.currentTime = 0;
+  music.play().catch(() => {});
+  replay();
+  if (still) {
+    while (clock < T.bar) live(1 / 30);
+    playing = false;
+    paintFrame();
+    wake();
+  } // من يفضّل تقليل الحركة يرى الباقة مباشرة مع الموسيقى
+};
+$('play').onclick = begin;
+$('again').onclick = begin;
+
+const panel = (box, button, open) => {
+  // لوحة تحت المشهد: بطاقة التعديل أو الكود
+  $(box).hidden = !open;
+  $('bar').hidden = open;
+  $(button).setAttribute('aria-expanded', open);
+  if (!open) {
+    wake();
+    $(button).focus({ preventScroll: true });
+  }
+};
+$('edit').onclick = () => {
+  $('f-name').value = SETTINGS.name;
+  $('f-line').value = SETTINGS.line;
+  panel('card', 'edit', true);
+};
+$('card').onsubmit = e => {
+  e.preventDefault();
+  panel('card', 'edit', false);
+};
+$('f-theme').innerHTML = Object.entries(THEMES)
+  .map(
+    ([key, t]) =>
+      `<label><input type="radio" name="theme" id="t-${key}" value="${key}" ${key === SETTINGS.theme ? 'checked' : ''}><i style="--a:${t.main[1]};--b:${t.main[2]}"></i>${t.label}</label>`
+  )
+  .join('');
+
+let typing = 0;
+$('card').oninput = e => {
+  if (e.target.name === 'theme') {
+    SETTINGS.theme = e.target.value;
+    dye(SETTINGS.theme);
+    save();
+    if (!playing) {
+      settle();
+      paintFrame();
+    }
+    return;
+  }
+  clearTimeout(typing);
+  typing = setTimeout(() => {
+    SETTINGS.name = $('f-name').value.trim();
+    SETTINGS.line = $('f-line').value.trim();
+    save();
+    write();
+    if (!playing) {
+      lineAt = nameAt = -99;
+      paintFrame();
+    } else if (clock > T.end) {
+      lineAt = clock + 0.1;
+      nameAt = clock + 0.7;
+    }
+  }, 450);
+};
+
+const listing = $('listing');
+let scrolling = false,
+  scrolled = 0;
+$('show').onclick = () => {
+  if (!listing.firstChild) {
+    // نعرض هذا الكود نفسه ملوّناً
+    const safe = $('code')
+      .textContent.trim()
+      .replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+    listing.innerHTML = safe.replace(
+      /(\/\*[\s\S]*?\*\/|\/\/[^\n]*)|('[^'\n]*')|\b(const|let|for|if|else|return|new|float|vec2|vec3|vec4|void|uniform|in|out|int|mat4)\b/g,
+      (m, note, text) => (note ? `<i>${m}</i>` : text ? `<u>${m}</u>` : `<b>${m}</b>`)
+    );
+  }
+  panel('source', 'show', true);
+  scrolling = playing;
+  scrolled = 0;
+  listing.scrollTop = 0;
+};
+$('hide').onclick = () => panel('source', 'show', false);
+$('rerun').onclick = () => {
+  begin();
+  scrolling = !still;
+  scrolled = 0;
+};
+$('code-card').onclick = () => $('qr').showModal();
+$('qr-close').onclick = () => $('qr').close();
+$('song').textContent = SETTINGS.song;
+// الرمز والتعديل والكود لصاحب الهدية فقط، ومن تصله الهدية لا يراها
+const mine = () =>
+  document.querySelectorAll('.mine').forEach(e => {
+    e.hidden = false;
+  });
+if (window.claude?.use)
+  window.claude
+    .use('user')
+    .then(user => user?.isOwner())
+    .then(yes => {
+      if (yes) mine();
+    })
+    .catch(() => {});
+else if (!location.protocol.startsWith('http') || window !== top) mine(); // ملف على جهازك، لا موقع مفتوح للناس
+for (const e of ['pointerdown', 'wheel', 'keydown'])
+  listing.addEventListener(
+    e,
+    () => {
+      scrolling = false;
+    },
+    { passive: true }
+  );
+addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (!$('card').hidden) panel('card', 'edit', false);
+  if (!$('source').hidden) panel('source', 'show', false);
+});
+
+/* ── التشغيل ──────────────────────────────────────────────── */
+let playing = !still,
+  manual = false,
+  greeted = false,
+  before = 0;
+// جهاز بطيء؟ نخفف الدقة درجة. وإذا لم يتحسن الأداء (مثل وضع توفير الطاقة) نرجعها
+const LEVELS = [
+  [1, finest],
+  [0.8, finest],
+  [0.65, 0],
+];
+let level = 0,
+  sum = 0,
+  frames = 0,
+  tried = 0,
+  settled = false;
+const setLevel = n => {
+  level = n;
+  [quality, samples] = LEVELS[n];
+  compose();
+};
+const tune = seconds => {
+  sum += seconds;
+  if (++frames < 40) return;
+  const average = sum / frames,
+    crawling = average > 0.045;
+  sum = frames = 0;
+  if (settled || average < 0.026 || (!crawling && clock < 14)) return;
+  if (tried && !crawling && average > tried * 0.9) {
+    settled = true;
+    setLevel(level - 1);
+    return;
+  }
+  if (level === LEVELS.length - 1) {
+    settled = true;
+    return;
+  }
+  tried = average;
+  setLevel(level + 1);
+};
+
+const loop = time => {
+  requestAnimationFrame(loop);
+  const passed = (time - before) / 1000;
+  before = time;
+  if (manual || !(playing || dragging)) return;
+  live(min(passed, 0.05) * pace());
+  paintFrame();
+  if (passed < 0.2) tune(passed);
+  if (clock > T.end + 1 && clock < T.bar - 0.8) $('song').classList.add('on');
+  if (clock > T.bar && !$('bar').classList.contains('on') && !greeted) {
+    greeted = true;
+    $('song').classList.remove('on');
+    $('hint').classList.add('on');
+    setTimeout(wake, 5000);
+  }
+  if (scrolling) {
+    scrolled += passed * 24;
+    listing.scrollTop = scrolled;
+  }
+};
+
+dye(SETTINGS.theme);
+compose();
+Promise.all(['400 40px Amiri', '700 40px Amiri'].map(f => document.fonts.load(f, SETTINGS.line + SETTINGS.name + 'aش')))
+  .then(() => {
+    write();
+    if (!playing) paintFrame();
+  })
+  .catch(() => {});
+live(0);
+paintFrame();
+new ResizeObserver(() => {
+  const box = canvas.getBoundingClientRect();
+  if (abs(box.width - W) < 1 && abs(box.height - H) < 1) return;
+  compose();
+  if (!playing || manual) paintFrame();
+}).observe(canvas);
+requestAnimationFrame(time => {
+  before = time;
+  loop(time);
+});
+
+// للتصوير إطاراً بإطار: bouquet.still() للغلاف، أو seek(ثانية)، ثم كرّر step(1/30)
+window.bouquet = {
+  still() {
+    manual = true;
+    live(0);
+    paintFrame();
+  },
+  step(dt, idle = 0) {
+    manual = true;
+    if (dt) opened = true;
+    else now += idle;
+    live(dt);
+    paintFrame();
+    return clock;
+  },
+  seek(t) {
+    manual = true;
+    replay();
+    while (clock < t - 1e-6) live(min(1 / 30, t - clock));
+    paintFrame();
+    return clock;
+  },
+  play() {
+    manual = false;
+  },
+};
+</script>
+</body>
+</html>
