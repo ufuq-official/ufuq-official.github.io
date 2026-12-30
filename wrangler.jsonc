@@ -1,0 +1,6 @@
+// إعداد Cloudflare: يعرض محتوى مجلد gift كموقع
+{
+  "name": "gift",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./gift" }
+}
